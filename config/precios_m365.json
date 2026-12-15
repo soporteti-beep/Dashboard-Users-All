@@ -1,0 +1,54 @@
+{
+  "moneda": "USD",
+  "factura_manual_fallback": {
+    "mes_corte": "Último Corte",
+    "monto_facturado_usd": 432.60
+  },
+  "skus": {
+    "O365_BUSINESS": {
+      "nombre": "Aplicaciones de Microsoft 365 para negocios",
+      "nombre_corto": "M365 Apps",
+      "precio_usd": 10.50
+    },
+    "SMB_APPS": {
+      "nombre": "Aplicaciones de Microsoft 365 para negocios",
+      "nombre_corto": "M365 Apps",
+      "precio_usd": 10.50
+    },
+    "TEAMS_ESSENTIALS": {
+      "nombre": "Microsoft Teams Essentials",
+      "nombre_corto": "Teams Essentials",
+      "precio_usd": 4.20
+    },
+    "TEAMS_ESSENTIALS_AAD": {
+      "nombre": "Microsoft Teams Essentials",
+      "nombre_corto": "Teams Essentials",
+      "precio_usd": 4.20
+    },
+    "VISIOONLINE_PLAN2": {
+      "nombre": "Visio Plan 2",
+      "nombre_corto": "Visio Plan 2",
+      "precio_usd": 15.75
+    },
+    "PROJECTPROFESSIONAL": {
+      "nombre": "Planner y Project Plan 3",
+      "nombre_corto": "Planner / Project",
+      "precio_usd": 31.50
+    },
+    "FLOW_FREE": {
+      "nombre": "Microsoft Power Automate Free",
+      "nombre_corto": "Power Automate Free",
+      "precio_usd": 0.00
+    },
+    "FABRIC_FREE": {
+      "nombre": "Microsoft Fabric (Gratis)",
+      "nombre_corto": "Fabric Gratis",
+      "precio_usd": 0.00
+    },
+    "POWER_BI_STANDARD": {
+      "nombre": "Power BI (Gratis)",
+      "nombre_corto": "Power BI Gratis",
+      "precio_usd": 0.00
+    }
+  }
+}
