@@ -1,0 +1,770 @@
+{
+  "ultima_actualizacion_utc": "2026-12-15 21:23:12 UTC",
+  "kpis": {
+    "total_usuarios": 42,
+    "cuentas_activas": 42,
+    "cuentas_bloqueadas": 0,
+    "pass_nunca_expira": 42,
+    "costo_real_asignado_usd": 615.3,
+    "costo_licencias_compradas_usd": 615.3
+  },
+  "licencias": [
+    {
+      "sku_part_number": "O365_BUSINESS",
+      "nombre": "Aplicaciones de Microsoft 365 para negocios",
+      "nombre_corto": "M365 Apps",
+      "precio_unitario_usd": 10.5,
+      "compradas": 36,
+      "asignadas": 36,
+      "disponibles": 0,
+      "costo_asignado_usd": 378.0,
+      "costo_comprado_usd": 378.0
+    },
+    {
+      "sku_part_number": "TEAMS_ESSENTIALS_AAD",
+      "nombre": "Microsoft Teams Essentials",
+      "nombre_corto": "Teams Essentials",
+      "precio_unitario_usd": 4.2,
+      "compradas": 19,
+      "asignadas": 19,
+      "disponibles": 0,
+      "costo_asignado_usd": 79.8,
+      "costo_comprado_usd": 79.8
+    },
+    {
+      "sku_part_number": "VISIOCLIENT",
+      "nombre": "VISIOCLIENT",
+      "nombre_corto": "VISIOCLIENT",
+      "precio_unitario_usd": 0.0,
+      "compradas": 5,
+      "asignadas": 5,
+      "disponibles": 0,
+      "costo_asignado_usd": 0.0,
+      "costo_comprado_usd": 0.0
+    },
+    {
+      "sku_part_number": "PROJECTPROFESSIONAL",
+      "nombre": "Planner y Project Plan 3",
+      "nombre_corto": "Planner / Project",
+      "precio_unitario_usd": 31.5,
+      "compradas": 5,
+      "asignadas": 5,
+      "disponibles": 0,
+      "costo_asignado_usd": 157.5,
+      "costo_comprado_usd": 157.5
+    },
+    {
+      "sku_part_number": "POWER_BI_STANDARD",
+      "nombre": "Power BI (Gratis)",
+      "nombre_corto": "Power BI Gratis",
+      "precio_unitario_usd": 0.0,
+      "compradas": 1000000,
+      "asignadas": 4,
+      "disponibles": 999996,
+      "costo_asignado_usd": 0.0,
+      "costo_comprado_usd": 0.0
+    },
+    {
+      "sku_part_number": "FLOW_FREE",
+      "nombre": "Microsoft Power Automate Free",
+      "nombre_corto": "Power Automate Free",
+      "precio_unitario_usd": 0.0,
+      "compradas": 10000,
+      "asignadas": 3,
+      "disponibles": 9997,
+      "costo_asignado_usd": 0.0,
+      "costo_comprado_usd": 0.0
+    },
+    {
+      "sku_part_number": "WINDOWS_STORE",
+      "nombre": "WINDOWS_STORE",
+      "nombre_corto": "WINDOWS_STORE",
+      "precio_unitario_usd": 0.0,
+      "compradas": 25,
+      "asignadas": 0,
+      "disponibles": 25,
+      "costo_asignado_usd": 0.0,
+      "costo_comprado_usd": 0.0
+    }
+  ],
+  "auditoria_facturacion": {
+    "factura": {
+      "origen": "fallback_config",
+      "etiqueta": "Último Corte",
+      "monto_usd": 432.6,
+      "estado": "Fallback",
+      "fecha_vencimiento": null
+    },
+    "valor_nomina_digital_usd": 615.3,
+    "valor_comprometido_licencias_usd": 615.3,
+    "diferencia_ciclos_usd": 182.7
+  },
+  "usuarios": [
+    {
+      "nombre": "administrativo-SERVIALCO-6-PUESTOS",
+      "correo": "administrativo@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Power Automate Free",
+          "precio_usd": 0.0
+        },
+        {
+          "nombre": "VISIOCLIENT",
+          "precio_usd": 0.0
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "Comercial-SERVIALCO",
+      "correo": "administrativos@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Power BI (Gratis)",
+          "precio_usd": 0.0
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "Administrativo-operaciones",
+      "correo": "adminoperaciones@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Planner y Project Plan 3",
+          "precio_usd": 31.5
+        },
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 42.0
+    },
+    {
+      "nombre": "Guillermo Niño-LAN",
+      "correo": "admoninfraestructura@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    },
+    {
+      "nombre": "Carlos Camacho-LAN",
+      "correo": "admonlan1@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    },
+    {
+      "nombre": "Diego  Anzola-LAN",
+      "correo": "admonlan2@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    },
+    {
+      "nombre": "Lorena Silva Leal- LAN",
+      "correo": "admonlan3@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        },
+        {
+          "nombre": "Microsoft Power Automate Free",
+          "precio_usd": 0.0
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    },
+    {
+      "nombre": "Nicolás  Camargo-LAN",
+      "correo": "admonti1@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    },
+    {
+      "nombre": "Jose Almeciga-LAN",
+      "correo": "admonti2@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        },
+        {
+          "nombre": "VISIOCLIENT",
+          "precio_usd": 0.0
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    },
+    {
+      "nombre": "Maycon Acosta-LAN",
+      "correo": "arquitectoFNA@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        },
+        {
+          "nombre": "VISIOCLIENT",
+          "precio_usd": 0.0
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    },
+    {
+      "nombre": "Erick Leandro Pedraza Angel-LAN",
+      "correo": "cableado2@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        },
+        {
+          "nombre": "VISIOCLIENT",
+          "precio_usd": 0.0
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    },
+    {
+      "nombre": "Compras-SERVIALCO",
+      "correo": "compras@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "Contabilidad- SERVIALCO",
+      "correo": "contabilidad@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    },
+    {
+      "nombre": "Nasly Chacón- LIDERDESERVICIOSTI-LAN",
+      "correo": "coordinador.tecnico@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        }
+      ],
+      "costo_mensual_usd": 4.2
+    },
+    {
+      "nombre": "Daniel  Moreno-COORDINADOR FNA-MESA",
+      "correo": "coordinador_mesaFNA@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    },
+    {
+      "nombre": "David Garcia-APOYO FNA",
+      "correo": "documentadorFNA@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    },
+    {
+      "nombre": "Carolayn Acosta- Gerente Financiera",
+      "correo": "financiera@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "fnaadministrativos",
+      "correo": "fnaadministrativos@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "Harbey  Cubides-LAN",
+      "correo": "gestormonitoreo@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    },
+    {
+      "nombre": "Ingrid munoz-SERVIALCO INTERNACIONAL",
+      "correo": "ingrid.munoz@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "Jose Carvajal- LAN",
+      "correo": "jose.carvajal@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "Juridica- SERVIALCO",
+      "correo": "Juridica@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "Marco Antonio Romero-LAN",
+      "correo": "liderprocesos@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        },
+        {
+          "nombre": "VISIOCLIENT",
+          "precio_usd": 0.0
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    },
+    {
+      "nombre": "Daniel Moreno",
+      "correo": "liderserviciosti@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        }
+      ],
+      "costo_mensual_usd": 4.2
+    },
+    {
+      "nombre": "liderti",
+      "correo": "liderti@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Power BI (Gratis)",
+          "precio_usd": 0.0
+        }
+      ],
+      "costo_mensual_usd": 0.0
+    },
+    {
+      "nombre": "office1",
+      "correo": "office1@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "office2",
+      "correo": "office2@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "office3",
+      "correo": "office3@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "office4",
+      "correo": "office4@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "office4",
+      "correo": "office5@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "ICSCODE",
+      "correo": "office6@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "office 7",
+      "correo": "office7@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "Operaciones-SERVIALCO",
+      "correo": "Operaciones@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Planner y Project Plan 3",
+          "precio_usd": 31.5
+        },
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 42.0
+    },
+    {
+      "nombre": "Brandon Arias-Operaciones",
+      "correo": "pm@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Power BI (Gratis)",
+          "precio_usd": 0.0
+        }
+      ],
+      "costo_mensual_usd": 0.0
+    },
+    {
+      "nombre": "Jorge  Morales-OPERACIONES",
+      "correo": "pm_1@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Planner y Project Plan 3",
+          "precio_usd": 31.5
+        },
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 42.0
+    },
+    {
+      "nombre": "Will Prasca",
+      "correo": "pm_2@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "Raúl Plata",
+      "correo": "pmjunior1@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Planner y Project Plan 3",
+          "precio_usd": 31.5
+        }
+      ],
+      "costo_mensual_usd": 31.5
+    },
+    {
+      "nombre": "Diego  Barragán- APOYOFNA",
+      "correo": "procesos@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        }
+      ],
+      "costo_mensual_usd": 4.2
+    },
+    {
+      "nombre": "Sandra  Bustos-LAN",
+      "correo": "proyectosFNA@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Planner y Project Plan 3",
+          "precio_usd": 31.5
+        },
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        }
+      ],
+      "costo_mensual_usd": 46.2
+    },
+    {
+      "nombre": "SERVIALCO  SAS",
+      "correo": "servialco@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Power Automate Free",
+          "precio_usd": 0.0
+        },
+        {
+          "nombre": "Power BI (Gratis)",
+          "precio_usd": 0.0
+        }
+      ],
+      "costo_mensual_usd": 10.5
+    },
+    {
+      "nombre": "SERVIALCO SAS",
+      "correo": "SERVIALCOSAS1@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    },
+    {
+      "nombre": "Andrés  Huertas-LAN",
+      "correo": "soporte@servialcosas.onmicrosoft.com",
+      "activo": true,
+      "pass_no_expira": true,
+      "licencias": [
+        {
+          "nombre": "Aplicaciones de Microsoft 365 para negocios",
+          "precio_usd": 10.5
+        },
+        {
+          "nombre": "Microsoft Teams Essentials",
+          "precio_usd": 4.2
+        }
+      ],
+      "costo_mensual_usd": 14.7
+    }
+  ]
+}
