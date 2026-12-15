@@ -87,4 +87,636 @@
         .status.blocked { color: #d83b01; }
         .status i { font-size: 9px; }
 
-        .license-tag { display: inline-block; background: #e3f2fd; border: 1px solid #bbdefb; color: #0078D4; border-radius: 4
+        .license-tag { display: inline-block; background: #e3f2fd; border: 1px solid #bbdefb; color: #0078D4; border-radius: 4px; padding: 4px 7px; margin: 2px; font-size: 10px; font-weight: 500; }
+        .lic-free { background: #f1f3f4; color: #5f6368; border-color: #dadce0; }
+        .lic-none { color: #D83B01; font-weight: 500; background: #fce8e6; border: 1px solid #fad2cf; padding: 4px 7px; border-radius: 4px; font-size: 10px; }
+        .cost-user { font-weight: 600; color: #107c10; white-space: nowrap; }
+
+        footer { text-align: center; color: #777; font-size: 11px; padding: 25px 0 5px; }
+        .error-msg { background: #fce8e6; color: #d83b01; padding: 15px; border-radius: 8px; text-align: center; margin-bottom: 20px; display: none; font-weight: 500; border: 1px solid #fad2cf; }
+
+        @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } .charts-grid { grid-template-columns: 1fr; } .cost-grid { grid-template-columns: 1fr; } }
+        @media (max-width: 650px) { .container { padding: 0 12px 30px; } .kpi-grid { grid-template-columns: 1fr; } .header { padding: 18px; } }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="container header-inner">
+        <h1><i class="fa-brands fa-microsoft"></i> MICROSOFT 365 - Entra ID</h1>
+        <div id="syncBadge" class="sync-badge">
+            <i class="fa-solid fa-rotate fa-spin"></i> Cargando datos...
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <div id="errorMessage" class="error-msg">
+        ⚠️ No se encontró <strong>data/m365_data.json</strong> ni el respaldo <strong>MICROSOFT.csv</strong>. Ejecuta el workflow en GitHub Actions o verifica tus archivos.
+    </div>
+
+    <!-- TARJETAS KPI -->
+    <section class="kpi-grid">
+        <div class="kpi blue">
+            <i class="fa-solid fa-users kpi-icon"></i>
+            <div class="kpi-title">Total Usuarios</div>
+            <div id="totalUsers" class="kpi-value">...</div>
+            <div class="kpi-subtitle">Cuentas miembro en el directorio</div>
+        </div>
+        <div class="kpi green">
+            <i class="fa-solid fa-money-bill-wave kpi-icon"></i>
+            <div class="kpi-title">Costo Real Estimado</div>
+            <div id="totalCost" class="kpi-value green-text">...</div>
+            <div id="totalCostSubtitle" class="kpi-subtitle">Valor total de licencias asignadas</div>
+        </div>
+        <div class="kpi green">
+            <i class="fa-solid fa-circle-check kpi-icon"></i>
+            <div class="kpi-title">Cuentas Activas</div>
+            <div id="activeUsers" class="kpi-value">...</div>
+            <div class="kpi-subtitle">Usuarios habilitados</div>
+        </div>
+        <div class="kpi red">
+            <i class="fa-solid fa-ban kpi-icon"></i>
+            <div class="kpi-title">Cuentas Bloqueadas</div>
+            <div id="blockedUsers" class="kpi-value">...</div>
+            <div class="kpi-subtitle">Inicio de sesión bloqueado</div>
+        </div>
+        <div class="kpi yellow">
+            <i class="fa-solid fa-key kpi-icon"></i>
+            <div class="kpi-title">Pass Nunca Expira</div>
+            <div id="passNeverExpires" class="kpi-value">...</div>
+            <div class="kpi-subtitle">Sin caducidad de contraseña</div>
+        </div>
+    </section>
+
+    <!-- GRÁFICAS -->
+    <section class="charts-grid">
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Estado de las cuentas</h2>
+                <div class="card-description">Distribución entre usuarios activos y bloqueados</div>
+            </div>
+            <div class="chart-container"><canvas id="statusChart"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Licencias asignadas</h2>
+                <div class="card-description">Cantidad de usuarios que utilizan cada producto</div>
+            </div>
+            <div class="chart-container"><canvas id="licenseChart"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Costo por Producto (USD)</h2>
+                <div class="card-description">Precio unitario oficial de cada licencia de pago</div>
+            </div>
+            <div class="chart-container"><canvas id="costChart"></canvas></div>
+        </div>
+    </section>
+
+    <!-- AUDITORÍA DE FACTURACIÓN DINÁMICA -->
+    <section class="card cost-section">
+        <div class="card-header">
+            <h2 class="card-title">Auditoría de Facturación vs Asignación Real</h2>
+            <div class="card-description">Análisis automático de los ciclos de facturación de Microsoft frente al consumo real en el tenant.</div>
+        </div>
+
+        <div class="cost-grid">
+            <div class="cost-box gray">
+                <div id="billingCutLabel" class="cost-label">Último Corte de Factura</div>
+                <div id="billingCutValue" class="cost-value">...</div>
+                <div id="billingCutDesc" class="cost-description">Monto registrado del último corte de facturación emitido por Microsoft.</div>
+            </div>
+            <div class="cost-box green">
+                <div class="cost-label">Valor Real de Nómina Digital</div>
+                <div id="realPayrollValue" class="cost-value green-value">...</div>
+                <div id="realPayrollDesc" class="cost-description">Costo mensual real calculado sobre el 100% de las licencias actualmente asignadas.</div>
+            </div>
+            <div class="cost-box yellow">
+                <div class="cost-label">Diferencia de Ciclos</div>
+                <div id="cycleDiffValue" class="cost-value yellow-value">...</div>
+                <div id="cycleDiffDesc" class="cost-description">Variación entre el último corte facturado y el consumo mensual activo.</div>
+            </div>
+        </div>
+
+        <div id="auditAlertBox" class="alert-box">
+            Calculando auditoría de licencias y ciclos de facturación...
+        </div>
+    </section>
+
+    <!-- RESUMEN DE LICENCIAS DINÁMICO -->
+    <section class="card license-table-section">
+        <div class="card-header">
+            <h2 class="card-title">Inventario y Costos por Licencia</h2>
+            <div class="card-description">Comparativa en vivo de licencias contratadas, asignadas, disponibles y proyección mensual en USD</div>
+        </div>
+        <table class="license-summary">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Compradas</th>
+                    <th>Asignadas</th>
+                    <th>Disponibles</th>
+                    <th>Costo Unitario</th>
+                    <th>Costo Asignado</th>
+                    <th>Costo Contratado</th>
+                </tr>
+            </thead>
+            <tbody id="licenseSummaryBody">
+                <tr><td colspan="7" style="text-align:center; color:#777;">Cargando inventario...</td></tr>
+            </tbody>
+        </table>
+    </section>
+
+    <!-- TABLA DE USUARIOS DINÁMICA -->
+    <section class="card users-section">
+        <div class="card-header">
+            <h2 class="card-title">Usuarios y costos de licencias</h2>
+            <div id="usersTableSubtitle" class="card-description">Detalle individual de cuentas en Microsoft Entra ID, licencias activas y costo mensual por usuario.</div>
+        </div>
+
+        <div class="table-toolbar">
+            <div class="user-count">Usuarios mostrados: <strong id="userCount">0</strong></div>
+            <div class="search-box">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" id="userSearch" placeholder="Buscar usuario, correo, estado o licencia...">
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Correo (UPN)</th>
+                        <th>Licencias asignadas</th>
+                        <th>Estado</th>
+                        <th>Costo mensual (USD)</th>
+                    </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>Dashboard Microsoft 365 · Entra ID · SERVIALCO SAS</footer>
+</div>
+
+<script>
+    // Catálogo de respaldo por si aún no existe data/m365_data.json y se usa MICROSOFT.csv
+    const CATALOGO_RESPALDO_CSV = {
+        "Aplicaciones de Microsoft 365 para negocios": { corto: "M365 Apps", precio: 10.50 },
+        "Planner y Project Plan 3": { corto: "Planner / Project", precio: 31.50 },
+        "Microsoft Teams Essentials": { corto: "Teams Essentials", precio: 4.20 },
+        "Visio Plan 2": { corto: "Visio Plan 2", precio: 15.75 },
+        "Microsoft Fabric (Gratis)": { corto: "Fabric Gratis", precio: 0.00 },
+        "Microsoft Power Automate Free": { corto: "Power Automate Free", precio: 0.00 },
+        "Power BI (Gratis)": { corto: "Power BI Gratis", precio: 0.00 }
+    };
+
+    const FACTURA_RESPALDO_USD = 432.60;
+
+    let statusChartInst = null;
+    let licenseChartInst = null;
+    let costChartInst = null;
+
+    function formatUSD(val) {
+        const num = Number(val || 0);
+        return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " USD";
+    }
+
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    function renderDashboard(model) {
+        // 1. Etiqueta de estado de sincronización
+        const badge = document.getElementById("syncBadge");
+        if (model.origen === "api") {
+            badge.className = "sync-badge api";
+            badge.innerHTML = `<i class="fa-solid fa-cloud-check"></i> Sincronizado con API M365: ${escapeHtml(model.ultimaActualizacion)}`;
+        } else {
+            badge.className = "sync-badge csv";
+            badge.innerHTML = `<i class="fa-solid fa-file-csv"></i> Modo respaldo (MICROSOFT.csv) · Pendiente primera sincronización API`;
+        }
+
+        // 2. KPIs principales
+        document.getElementById("totalUsers").textContent = model.kpis.total_usuarios;
+        document.getElementById("activeUsers").textContent = model.kpis.cuentas_activas;
+        document.getElementById("blockedUsers").textContent = model.kpis.cuentas_bloqueadas;
+        document.getElementById("passNeverExpires").textContent = model.kpis.pass_nunca_expira;
+        document.getElementById("totalCost").textContent = formatUSD(model.kpis.costo_real_asignado_usd);
+
+        const costSub = document.getElementById("totalCostSubtitle");
+        if (model.origen === "api" && typeof model.kpis.costo_licencias_compradas_usd === "number") {
+            costSub.textContent = `Total contratado en tenant: ${formatUSD(model.kpis.costo_licencias_compradas_usd)}`;
+        } else {
+            costSub.textContent = "Valor total de las licencias asignadas";
+        }
+
+        // 3. Gráfica Estado de Cuentas
+        if (statusChartInst) statusChartInst.destroy();
+        statusChartInst = new Chart(document.getElementById("statusChart"), {
+            type: "doughnut",
+            data: {
+                labels: ["Activas", "Bloqueadas"],
+                datasets: [{
+                    data: [model.kpis.cuentas_activas, model.kpis.cuentas_bloqueadas],
+                    backgroundColor: ["#107c10", "#d83b01"],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "67%",
+                plugins: { legend: { position: "bottom", labels: { usePointStyle: true, padding: 20 } } }
+            }
+        });
+
+        // 4. Gráfica Licencias Asignadas
+        const licenciasConUso = [...model.licencias]
+            .filter(l => l.asignadas > 0)
+            .sort((a, b) => b.asignadas - a.asignadas);
+
+        if (licenseChartInst) licenseChartInst.destroy();
+        licenseChartInst = new Chart(document.getElementById("licenseChart"), {
+            type: "bar",
+            data: {
+                labels: licenciasConUso.map(l => l.nombre),
+                datasets: [{
+                    label: "Usuarios asignados",
+                    data: licenciasConUso.map(l => l.asignadas),
+                    backgroundColor: "#0078d4",
+                    borderRadius: 4,
+                    barThickness: 22
+                }]
+            },
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { beginAtZero: true, grid: { color: "#e5e5e5" } },
+                    y: { grid: { display: false } }
+                }
+            }
+        });
+
+        // 5. Gráfica Costo por Producto (solo licencias de pago)
+        const licenciasPago = [...model.licencias]
+            .filter(l => l.precio_unitario_usd > 0)
+            .sort((a, b) => b.precio_unitario_usd - a.precio_unitario_usd);
+
+        if (costChartInst) costChartInst.destroy();
+        costChartInst = new Chart(document.getElementById("costChart"), {
+            type: "bar",
+            data: {
+                labels: licenciasPago.map(l => l.nombre_corto || l.nombre),
+                datasets: [{
+                    data: licenciasPago.map(l => l.precio_unitario_usd),
+                    backgroundColor: "#107c10",
+                    borderRadius: 4,
+                    barThickness: 32
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: c => formatUSD(c.raw) } }
+                },
+                scales: {
+                    y: { beginAtZero: true, grid: { color: "#e5e5e5" } },
+                    x: { grid: { display: false }, ticks: { maxRotation: 25, minRotation: 15 } }
+                }
+            }
+        });
+
+        // 6. Auditoría de Facturación vs Asignación Real
+        const aud = model.auditoria;
+        document.getElementById("billingCutLabel").textContent = `Corte de Factura (${aud.etiqueta})`;
+        document.getElementById("billingCutValue").textContent = formatUSD(aud.monto_factura_usd);
+        document.getElementById("billingCutDesc").textContent = aud.origen === "azure_billing_api"
+            ? `Factura obtenida automáticamente de Microsoft Billing · Estado: ${aud.estado || "Emitida"}.`
+            : "Valor del último corte registrado en la configuración de facturación.";
+
+        document.getElementById("realPayrollValue").textContent = formatUSD(aud.valor_nomina_usd);
+        document.getElementById("cycleDiffValue").textContent = formatUSD(Math.abs(aud.diferencia_ciclos_usd));
+        document.getElementById("cycleDiffDesc").textContent = aud.diferencia_ciclos_usd >= 0
+            ? "Monto pendiente de facturar en otros cortes o suscripciones separadas."
+            : "El último corte supera el costo actual asignado (posibles licencias sin asignar o cargos anuales).";
+
+        // Explicación dinámica de auditoría
+        const licPagoSinAsignar = licenciasPago.filter(l => typeof l.disponibles === "number" && l.disponibles > 0);
+        let alertaHtml = `<strong><i class="fa-solid fa-circle-info"></i> Resumen automático de auditoría financiera:</strong><br><br>`;
+        alertaHtml += `• <strong>Consumo activo en usuarios:</strong> Tienes <strong>${licenciasPago.reduce((acc, l) => acc + l.asignadas, 0)}</strong> licencias de pago asignadas que representan <strong>${formatUSD(aud.valor_nomina_usd)}</strong> mensuales.<br>`;
+
+        if (model.origen === "api" && typeof aud.valor_comprometido_usd === "number") {
+            alertaHtml += `• <strong>Total contratado en Microsoft 365:</strong> Pagas un compromiso mensual total de <strong>${formatUSD(aud.valor_comprometido_usd)}</strong> por todas las suscripciones habilitadas en el tenant.<br>`;
+            if (licPagoSinAsignar.length > 0) {
+                const detalleLibres = licPagoSinAsignar
+                    .map(l => `${l.disponibles} de ${escapeHtml(l.nombre_corto)} (${formatUSD(l.disponibles * l.precio_unitario_usd)})`)
+                    .join(", ");
+                alertaHtml += `• <strong>Licencias pagadas disponibles sin asignar:</strong> ${detalleLibres}.<br>`;
+            } else {
+                alertaHtml += `• <strong>Aprovechamiento del 100%:</strong> No tienes licencias de pago ociosas sin asignar.<br>`;
+            }
+        }
+
+        alertaHtml += `• <strong>Diferencia frente al corte (${escapeHtml(aud.etiqueta)}):</strong> La variación de <strong>${formatUSD(Math.abs(aud.diferencia_ciclos_usd))}</strong> ocurre cuando Microsoft factura suscripciones compradas en distintas fechas en cortes separados.`;
+        document.getElementById("auditAlertBox").innerHTML = alertaHtml;
+
+        // 7. Tabla Resumen de Licencias (Inventario y Costos)
+        const licBody = document.getElementById("licenseSummaryBody");
+        licBody.innerHTML = "";
+
+        let sumCompradas = 0;
+        let sumAsignadas = 0;
+        let sumDisponibles = 0;
+        let sumCostoAsignado = 0;
+        let sumCostoComprado = 0;
+        const tieneCompradas = model.origen === "api";
+
+        licenciasPago.forEach(lic => {
+            sumAsignadas += lic.asignadas;
+            sumCostoAsignado += lic.costo_asignado_usd;
+
+            let colCompradas = "—";
+            let colDisponibles = "—";
+            let colCostoComprado = "—";
+
+            if (tieneCompradas && typeof lic.compradas === "number") {
+                sumCompradas += lic.compradas;
+                sumDisponibles += lic.disponibles;
+                sumCostoComprado += lic.costo_comprado_usd;
+
+                colCompradas = lic.compradas;
+                colCostoComprado = formatUSD(lic.costo_comprado_usd);
+                colDisponibles = lic.disponibles > 0
+                    ? `<span class="badge-avail warn">${lic.disponibles} libres</span>`
+                    : `<span class="badge-avail ok">0</span>`;
+            }
+
+            licBody.innerHTML += `
+                <tr>
+                    <td class="license-name">${escapeHtml(lic.nombre)}</td>
+                    <td>${colCompradas}</td>
+                    <td>${lic.asignadas}</td>
+                    <td>${colDisponibles}</td>
+                    <td>${formatUSD(lic.precio_unitario_usd)}</td>
+                    <td class="amount">${formatUSD(lic.costo_asignado_usd)}</td>
+                    <td class="amount">${colCostoComprado}</td>
+                </tr>
+            `;
+        });
+
+        licBody.innerHTML += `
+            <tr style="background:#f9fafb;">
+                <td><strong>TOTAL LICENCIAS DE PAGO</strong></td>
+                <td><strong>${tieneCompradas ? sumCompradas : "—"}</strong></td>
+                <td><strong>${sumAsignadas}</strong></td>
+                <td><strong>${tieneCompradas ? sumDisponibles : "—"}</strong></td>
+                <td>—</td>
+                <td class="amount"><strong>${formatUSD(sumCostoAsignado)}</strong></td>
+                <td class="amount"><strong>${tieneCompradas ? formatUSD(sumCostoComprado) : "—"}</strong></td>
+            </tr>
+        `;
+
+        // 8. Tabla de Usuarios
+        const tableBody = document.getElementById("usersTableBody");
+        tableBody.innerHTML = "";
+
+        const usuariosOrdenados = [...model.usuarios].sort((a, b) => {
+            if (b.costo_mensual_usd !== a.costo_mensual_usd) return b.costo_mensual_usd - a.costo_mensual_usd;
+            return a.nombre.localeCompare(b.nombre);
+        });
+
+        let rowsHtml = "";
+        usuariosOrdenados.forEach(u => {
+            const statusBadge = u.activo
+                ? '<span class="status active"><i class="fa-solid fa-circle"></i> Activo</span>'
+                : '<span class="status blocked"><i class="fa-solid fa-ban"></i> Bloqueado</span>';
+
+            let licHtml = "";
+            if (!u.licencias || u.licencias.length === 0) {
+                licHtml = '<span class="license-tag lic-none">Sin licencia asignada</span>';
+            } else {
+                u.licencias.forEach(lic => {
+                    const cls = lic.precio_usd === 0 ? "license-tag lic-free" : "license-tag";
+                    licHtml += `<span class="${cls}">${escapeHtml(lic.nombre)}</span>`;
+                });
+            }
+
+            const costoStr = u.costo_mensual_usd > 0
+                ? formatUSD(u.costo_mensual_usd)
+                : '<span style="color:#777; font-weight:normal;">$0.00 USD</span>';
+
+            rowsHtml += `
+                <tr>
+                    <td class="user-name">${escapeHtml(u.nombre)}</td>
+                    <td class="username">${escapeHtml(u.correo)}</td>
+                    <td>${licHtml}</td>
+                    <td>${statusBadge}</td>
+                    <td class="cost-user">${costoStr}</td>
+                </tr>
+            `;
+        });
+
+        tableBody.innerHTML = rowsHtml;
+        updateUserCount();
+    }
+
+    // Convierte el JSON de la API (data/m365_data.json) al modelo visual
+    function adaptarDesdeApiJson(data) {
+        const aud = data.auditoria_facturacion || {};
+        const fac = aud.factura || {};
+        return {
+            origen: "api",
+            ultimaActualizacion: data.ultima_actualizacion_utc || "Reciente",
+            kpis: data.kpis,
+            licencias: data.licencias || [],
+            auditoria: {
+                origen: fac.origen || "fallback_config",
+                etiqueta: fac.etiqueta || "Último Corte",
+                estado: fac.estado || "",
+                monto_factura_usd: Number(fac.monto_usd || 0),
+                valor_nomina_usd: Number(aud.valor_nomina_digital_usd || 0),
+                valor_comprometido_usd: Number(aud.valor_comprometido_licencias_usd || 0),
+                diferencia_ciclos_usd: Number(aud.diferencia_ciclos_usd || 0)
+            },
+            usuarios: data.usuarios || []
+        };
+    }
+
+    // Respaldo automático con MICROSOFT.csv si data/m365_data.json aún no ha sido creado
+    function cargarRespaldoCsv() {
+        const normalizeLicenseName = (name) => {
+            const lower = name.toLowerCase();
+            if (lower.includes("aplicaciones de microsoft 365") || lower.includes("microsoft 365 apps")) return "Aplicaciones de Microsoft 365 para negocios";
+            if (lower.includes("planner") || lower.includes("project")) return "Planner y Project Plan 3";
+            if (lower.includes("teams essentials")) return "Microsoft Teams Essentials";
+            if (lower.includes("visio plan 2")) return "Visio Plan 2";
+            if (lower.includes("fabric")) return "Microsoft Fabric (Gratis)";
+            if (lower.includes("power automate free")) return "Microsoft Power Automate Free";
+            if (lower.includes("unlicensed") || lower.includes("sin licencia")) return "Unlicensed";
+            return name.trim();
+        };
+
+        Papa.parse("MICROSOFT.csv", {
+            download: true,
+            header: true,
+            skipEmptyLines: true,
+            complete: function(results) {
+                let rows = results.data || [];
+                if (rows.length > 0 && !rows[0]["User principal name"] && Object.keys(rows[0])[0].includes(";")) {
+                    const rawKeys = Object.keys(rows[0])[0].split(";");
+                    rows = rows.map(row => {
+                        const rawVals = row[Object.keys(row)[0]].split(";");
+                        const newRow = {};
+                        rawKeys.forEach((k, i) => newRow[k] = rawVals[i]);
+                        return newRow;
+                    });
+                }
+
+                const validRows = rows.filter(r => r["User principal name"]);
+                if (validRows.length === 0) {
+                    document.getElementById("errorMessage").style.display = "block";
+                    return;
+                }
+
+                let total = 0, activos = 0, bloqueados = 0, passNoExp = 0, granTotal = 0;
+                const conteoLicencias = {};
+                const usuarios = [];
+
+                validRows.forEach(u => {
+                    total++;
+                    const isBlocked = (u["Block credential"] || "").toLowerCase() === "true";
+                    if (isBlocked) bloqueados++; else activos++;
+
+                    const noExp = (u["Password never expires"] || "").toLowerCase() === "true";
+                    if (noExp) passNoExp++;
+
+                    const rawLic = u["Licenses"] || "Unlicensed";
+                    let parts = [rawLic];
+                    ["+", ","].forEach(sep => {
+                        const next = [];
+                        parts.forEach(p => next.push(...p.split(sep)));
+                        parts = next;
+                    });
+
+                    const userLics = [];
+                    let userCost = 0;
+
+                    parts.forEach(item => {
+                        const clean = normalizeLicenseName(item.trim());
+                        if (!clean || clean === "Unlicensed") return;
+
+                        conteoLicencias[clean] = (conteoLicencias[clean] || 0) + 1;
+                        const meta = CATALOGO_RESPALDO_CSV[clean] || { corto: clean, precio: 0 };
+                        userCost += meta.precio;
+                        userLics.push({ nombre: clean, precio_usd: meta.precio });
+                    });
+
+                    granTotal += userCost;
+                    usuarios.push({
+                        nombre: u["Display name"] || "Sin nombre",
+                        correo: u["User principal name"],
+                        activo: !isBlocked,
+                        licencias: userLics,
+                        costo_mensual_usd: Number(userCost.toFixed(2))
+                    });
+                });
+
+                const licencias = Object.keys(conteoLicencias).map(nombre => {
+                    const meta = CATALOGO_RESPALDO_CSV[nombre] || { corto: nombre, precio: 0 };
+                    const asignadas = conteoLicencias[nombre];
+                    return {
+                        nombre: nombre,
+                        nombre_corto: meta.corto,
+                        precio_unitario_usd: meta.precio,
+                        compradas: null,
+                        asignadas: asignadas,
+                        disponibles: null,
+                        costo_asignado_usd: Number((asignadas * meta.precio).toFixed(2)),
+                        costo_comprado_usd: null
+                    };
+                });
+
+                granTotal = Number(granTotal.toFixed(2));
+
+                renderDashboard({
+                    origen: "csv",
+                    ultimaActualizacion: "MICROSOFT.csv",
+                    kpis: {
+                        total_usuarios: total,
+                        cuentas_activas: activos,
+                        cuentas_bloqueadas: bloqueados,
+                        pass_nunca_expira: passNoExp,
+                        costo_real_asignado_usd: granTotal,
+                        costo_licencias_compradas_usd: null
+                    },
+                    licencias: licencias,
+                    auditoria: {
+                        origen: "csv_fallback",
+                        etiqueta: "Último Corte",
+                        estado: "",
+                        monto_factura_usd: FACTURA_RESPALDO_USD,
+                        valor_nomina_usd: granTotal,
+                        valor_comprometido_usd: null,
+                        diferencia_ciclos_usd: Number((granTotal - FACTURA_RESPALDO_USD).toFixed(2))
+                    },
+                    usuarios: usuarios
+                });
+            },
+            error: function() {
+                document.getElementById("errorMessage").style.display = "block";
+            }
+        });
+    }
+
+    async function iniciarDashboard() {
+        try {
+            const resp = await fetch(`./data/m365_data.json?t=${Date.now()}`, { cache: "no-store" });
+            if (!resp.ok) throw new Error("JSON aún no generado");
+            const json = await resp.json();
+            renderDashboard(adaptarDesdeApiJson(json));
+        } catch (err) {
+            console.info("Usando respaldo MICROSOFT.csv mientras se genera data/m365_data.json:", err.message);
+            cargarRespaldoCsv();
+        }
+    }
+
+    // Buscador de usuarios en tiempo real
+    const searchInput = document.getElementById("userSearch");
+    const tableBody = document.getElementById("usersTableBody");
+    const userCount = document.getElementById("userCount");
+
+    function updateUserCount() {
+        const rows = Array.from(tableBody.querySelectorAll("tr"));
+        const visibleRows = rows.filter(row => row.style.display !== "none");
+        userCount.textContent = visibleRows.length;
+    }
+
+    searchInput.addEventListener("input", function() {
+        const search = this.value.toLowerCase().trim();
+        const rows = tableBody.querySelectorAll("tr");
+        rows.forEach(function(row) {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(search) ? "" : "none";
+        });
+        updateUserCount();
+    });
+
+    document.addEventListener("DOMContentLoaded", iniciarDashboard);
+</script>
+</body>
+</html>
