@@ -1,996 +1,1487 @@
 {
-  "ultima_actualizacion_utc": "2026-12-22 21:27:22 UTC",
-  "ultima_actualizacion_col": "2026-12-22 04:27 PM (Colombia)",
-  "kpis": {
+  "ultima_actualizacion_col": "22/12/2026 04:59 PM (Colombia)",
+  "mes_actual_clave": "2026-12",
+  "kpis_directorio": {
     "total_usuarios": 42,
     "cuentas_activas": 42,
     "cuentas_bloqueadas": 0,
     "pass_nunca_expira": 42,
-    "costo_real_asignado_usd": 694.05,
-    "costo_licencias_compradas_usd": 694.05,
-    "bloqueados_con_licencia_pago": 0,
-    "costo_bloqueados_usd": 0.0
+    "licencias_pago_compradas": 90,
+    "licencias_pago_asignadas": 65
   },
+  "cuentas_mca": [
+    {
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "nombre_consola": "SERVIALCO SAS",
+      "total_facturas_12m": 39,
+      "importe_pendiente_usd": 0.0,
+      "total_pagado_12m_usd": 6941.91,
+      "cobrado_mes_actual_usd": 436.8
+    },
+    {
+      "cuenta_num": 2,
+      "cuenta_etiqueta": "Cuenta MCA #2",
+      "nombre_consola": "facturacion@servialco.com",
+      "total_facturas_12m": 2,
+      "importe_pendiente_usd": 0.0,
+      "total_pagado_12m_usd": 342.25,
+      "cobrado_mes_actual_usd": 102.25
+    }
+  ],
+  "historial_pagos": [
+    {
+      "id_factura": "G206489534",
+      "cuenta_num": 2,
+      "cuenta_etiqueta": "Cuenta MCA #2",
+      "perfil_facturacion": "facturacion@servialco.com",
+      "fecha_factura_iso": "2026-12-15",
+      "mes_clave": "2026-12",
+      "fecha_factura_fmt": "15/12/2026",
+      "periodo_fmt": "14/12/2026",
+      "fecha_pago_iso": "2026-12-15",
+      "fecha_pago_fmt": "15/12/2026",
+      "cargos_base_usd": 306.75,
+      "reembolso_usd": -204.5,
+      "importe_total_usd": 102.25,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 15/12/2026"
+    },
+    {
+      "id_factura": "G205688964",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-12-11",
+      "mes_clave": "2026-12",
+      "fecha_factura_fmt": "11/12/2026",
+      "periodo_fmt": "10/12/2026",
+      "fecha_pago_iso": "2026-12-11",
+      "fecha_pago_fmt": "11/12/2026",
+      "cargos_base_usd": 199.5,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 199.5,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 11/12/2026"
+    },
+    {
+      "id_factura": "G203419405",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-12-06",
+      "mes_clave": "2026-12",
+      "fecha_factura_fmt": "06/12/2026",
+      "periodo_fmt": "05/12/2026",
+      "fecha_pago_iso": "2026-12-06",
+      "fecha_pago_fmt": "06/12/2026",
+      "cargos_base_usd": 237.3,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 237.3,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 06/12/2026"
+    },
+    {
+      "id_factura": "G201957463",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-11-29",
+      "mes_clave": "2026-11",
+      "fecha_factura_fmt": "29/11/2026",
+      "periodo_fmt": "28/11/2026",
+      "fecha_pago_iso": "2026-11-29",
+      "fecha_pago_fmt": "29/11/2026",
+      "cargos_base_usd": 78.75,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 78.75,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 29/11/2026"
+    },
+    {
+      "id_factura": "G201218168",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-11-25",
+      "mes_clave": "2026-11",
+      "fecha_factura_fmt": "25/11/2026",
+      "periodo_fmt": "24/11/2026",
+      "fecha_pago_iso": "2026-11-25",
+      "fecha_pago_fmt": "25/11/2026",
+      "cargos_base_usd": 29.26,
+      "reembolso_usd": -27.72,
+      "importe_total_usd": 1.54,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 25/11/2026"
+    },
+    {
+      "id_factura": "G198634061",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-11-11",
+      "mes_clave": "2026-11",
+      "fecha_factura_fmt": "11/11/2026",
+      "periodo_fmt": "10/11/2026",
+      "fecha_pago_iso": "2026-11-11",
+      "fecha_pago_fmt": "11/11/2026",
+      "cargos_base_usd": 199.5,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 199.5,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 11/11/2026"
+    },
+    {
+      "id_factura": "G196355654",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-11-06",
+      "mes_clave": "2026-11",
+      "fecha_factura_fmt": "06/11/2026",
+      "periodo_fmt": "05/11/2026",
+      "fecha_pago_iso": "2026-11-06",
+      "fecha_pago_fmt": "06/11/2026",
+      "cargos_base_usd": 233.1,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 233.1,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 06/11/2026"
+    },
+    {
+      "id_factura": "G194871328",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-10-29",
+      "mes_clave": "2026-10",
+      "fecha_factura_fmt": "29/10/2026",
+      "periodo_fmt": "28/10/2026",
+      "fecha_pago_iso": "2026-10-29",
+      "fecha_pago_fmt": "29/10/2026",
+      "cargos_base_usd": 78.75,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 78.75,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 29/10/2026"
+    },
+    {
+      "id_factura": "G193137364",
+      "cuenta_num": 2,
+      "cuenta_etiqueta": "Cuenta MCA #2",
+      "perfil_facturacion": "facturacion@servialco.com",
+      "fecha_factura_iso": "2026-10-22",
+      "mes_clave": "2026-10",
+      "fecha_factura_fmt": "22/10/2026",
+      "periodo_fmt": "21/10/2026",
+      "fecha_pago_iso": "2026-10-21",
+      "fecha_pago_fmt": "21/10/2026",
+      "cargos_base_usd": 240.0,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 240.0,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 21/10/2026"
+    },
+    {
+      "id_factura": "G191016522",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-10-11",
+      "mes_clave": "2026-10",
+      "fecha_factura_fmt": "11/10/2026",
+      "periodo_fmt": "10/10/2026",
+      "fecha_pago_iso": "2026-10-20",
+      "fecha_pago_fmt": "20/10/2026",
+      "cargos_base_usd": 199.5,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 199.5,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 20/10/2026"
+    },
+    {
+      "id_factura": "G188776685",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-10-06",
+      "mes_clave": "2026-10",
+      "fecha_factura_fmt": "06/10/2026",
+      "periodo_fmt": "05/10/2026",
+      "fecha_pago_iso": "2026-10-06",
+      "fecha_pago_fmt": "06/10/2026",
+      "cargos_base_usd": 233.1,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 233.1,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 06/10/2026"
+    },
+    {
+      "id_factura": "G187338164",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-09-29",
+      "mes_clave": "2026-09",
+      "fecha_factura_fmt": "29/09/2026",
+      "periodo_fmt": "28/09/2026",
+      "fecha_pago_iso": "2026-09-29",
+      "fecha_pago_fmt": "29/09/2026",
+      "cargos_base_usd": 78.75,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 78.75,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 29/09/2026"
+    },
+    {
+      "id_factura": "G184250465",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-09-11",
+      "mes_clave": "2026-09",
+      "fecha_factura_fmt": "11/09/2026",
+      "periodo_fmt": "10/09/2026",
+      "fecha_pago_iso": "2026-09-11",
+      "fecha_pago_fmt": "11/09/2026",
+      "cargos_base_usd": 199.5,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 199.5,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 11/09/2026"
+    },
+    {
+      "id_factura": "G182028838",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-09-06",
+      "mes_clave": "2026-09",
+      "fecha_factura_fmt": "06/09/2026",
+      "periodo_fmt": "05/09/2026",
+      "fecha_pago_iso": "2026-09-06",
+      "fecha_pago_fmt": "06/09/2026",
+      "cargos_base_usd": 233.1,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 233.1,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 06/09/2026"
+    },
+    {
+      "id_factura": "G180602632",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-08-29",
+      "mes_clave": "2026-08",
+      "fecha_factura_fmt": "29/08/2026",
+      "periodo_fmt": "28/08/2026",
+      "fecha_pago_iso": "2026-08-29",
+      "fecha_pago_fmt": "29/08/2026",
+      "cargos_base_usd": 78.75,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 78.75,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 29/08/2026"
+    },
+    {
+      "id_factura": "G177510865",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-08-11",
+      "mes_clave": "2026-08",
+      "fecha_factura_fmt": "11/08/2026",
+      "periodo_fmt": "10/08/2026",
+      "fecha_pago_iso": "2026-08-11",
+      "fecha_pago_fmt": "11/08/2026",
+      "cargos_base_usd": 199.5,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 199.5,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 11/08/2026"
+    },
+    {
+      "id_factura": "G175338036",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-08-06",
+      "mes_clave": "2026-08",
+      "fecha_factura_fmt": "06/08/2026",
+      "periodo_fmt": "05/08/2026",
+      "fecha_pago_iso": "2026-08-06",
+      "fecha_pago_fmt": "06/08/2026",
+      "cargos_base_usd": 233.1,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 233.1,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 06/08/2026"
+    },
+    {
+      "id_factura": "G174077943",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-07-29",
+      "mes_clave": "2026-07",
+      "fecha_factura_fmt": "29/07/2026",
+      "periodo_fmt": "28/07/2026",
+      "fecha_pago_iso": "2026-07-29",
+      "fecha_pago_fmt": "29/07/2026",
+      "cargos_base_usd": 78.75,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 78.75,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 29/07/2026"
+    },
+    {
+      "id_factura": "G171023748",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-07-11",
+      "mes_clave": "2026-07",
+      "fecha_factura_fmt": "11/07/2026",
+      "periodo_fmt": "10/07/2026",
+      "fecha_pago_iso": "2026-07-11",
+      "fecha_pago_fmt": "11/07/2026",
+      "cargos_base_usd": 164.54,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 164.54,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 11/07/2026"
+    },
+    {
+      "id_factura": "G168894781",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-07-06",
+      "mes_clave": "2026-07",
+      "fecha_factura_fmt": "06/07/2026",
+      "periodo_fmt": "05/07/2026",
+      "fecha_pago_iso": "2026-07-06",
+      "fecha_pago_fmt": "06/07/2026",
+      "cargos_base_usd": 233.1,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 233.1,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 06/07/2026"
+    },
+    {
+      "id_factura": "G167590333",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-06-29",
+      "mes_clave": "2026-06",
+      "fecha_factura_fmt": "29/06/2026",
+      "periodo_fmt": "28/06/2026",
+      "fecha_pago_iso": "2026-06-29",
+      "fecha_pago_fmt": "29/06/2026",
+      "cargos_base_usd": 78.75,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 78.75,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 29/06/2026"
+    },
+    {
+      "id_factura": "G164585909",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-06-11",
+      "mes_clave": "2026-06",
+      "fecha_factura_fmt": "11/06/2026",
+      "periodo_fmt": "10/06/2026",
+      "fecha_pago_iso": "2026-06-11",
+      "fecha_pago_fmt": "11/06/2026",
+      "cargos_base_usd": 164.54,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 164.54,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 11/06/2026"
+    },
+    {
+      "id_factura": "G162614098",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-06-06",
+      "mes_clave": "2026-06",
+      "fecha_factura_fmt": "06/06/2026",
+      "periodo_fmt": "05/06/2026",
+      "fecha_pago_iso": "2026-06-06",
+      "fecha_pago_fmt": "06/06/2026",
+      "cargos_base_usd": 233.1,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 233.1,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 06/06/2026"
+    },
+    {
+      "id_factura": "G161250149",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-05-29",
+      "mes_clave": "2026-05",
+      "fecha_factura_fmt": "29/05/2026",
+      "periodo_fmt": "28/05/2026",
+      "fecha_pago_iso": "2026-05-29",
+      "fecha_pago_fmt": "29/05/2026",
+      "cargos_base_usd": 78.75,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 78.75,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 29/05/2026"
+    },
+    {
+      "id_factura": "G158443084",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-05-11",
+      "mes_clave": "2026-05",
+      "fecha_factura_fmt": "11/05/2026",
+      "periodo_fmt": "10/05/2026",
+      "fecha_pago_iso": "2026-05-11",
+      "fecha_pago_fmt": "11/05/2026",
+      "cargos_base_usd": 164.54,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 164.54,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 11/05/2026"
+    },
+    {
+      "id_factura": "G156362035",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-05-06",
+      "mes_clave": "2026-05",
+      "fecha_factura_fmt": "06/05/2026",
+      "periodo_fmt": "05/05/2026",
+      "fecha_pago_iso": "2026-05-06",
+      "fecha_pago_fmt": "06/05/2026",
+      "cargos_base_usd": 233.1,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 233.1,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 06/05/2026"
+    },
+    {
+      "id_factura": "G155274396",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-04-29",
+      "mes_clave": "2026-04",
+      "fecha_factura_fmt": "29/04/2026",
+      "periodo_fmt": "28/04/2026",
+      "fecha_pago_iso": "2026-04-29",
+      "fecha_pago_fmt": "29/04/2026",
+      "cargos_base_usd": 78.75,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 78.75,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 29/04/2026"
+    },
+    {
+      "id_factura": "G152375710",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-04-11",
+      "mes_clave": "2026-04",
+      "fecha_factura_fmt": "11/04/2026",
+      "periodo_fmt": "10/04/2026",
+      "fecha_pago_iso": "2026-04-11",
+      "fecha_pago_fmt": "11/04/2026",
+      "cargos_base_usd": 164.54,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 164.54,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 11/04/2026"
+    },
+    {
+      "id_factura": "G150357509",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-04-06",
+      "mes_clave": "2026-04",
+      "fecha_factura_fmt": "06/04/2026",
+      "periodo_fmt": "05/04/2026",
+      "fecha_pago_iso": "2026-04-06",
+      "fecha_pago_fmt": "06/04/2026",
+      "cargos_base_usd": 233.1,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 233.1,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 06/04/2026"
+    },
+    {
+      "id_factura": "G149239985",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-03-29",
+      "mes_clave": "2026-03",
+      "fecha_factura_fmt": "29/03/2026",
+      "periodo_fmt": "28/03/2026",
+      "fecha_pago_iso": "2026-03-29",
+      "fecha_pago_fmt": "29/03/2026",
+      "cargos_base_usd": 78.75,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 78.75,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 29/03/2026"
+    },
+    {
+      "id_factura": "G146425490",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-03-11",
+      "mes_clave": "2026-03",
+      "fecha_factura_fmt": "11/03/2026",
+      "periodo_fmt": "10/03/2026",
+      "fecha_pago_iso": "2026-03-11",
+      "fecha_pago_fmt": "11/03/2026",
+      "cargos_base_usd": 164.54,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 164.54,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 11/03/2026"
+    },
+    {
+      "id_factura": "G144468966",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-03-06",
+      "mes_clave": "2026-03",
+      "fecha_factura_fmt": "06/03/2026",
+      "periodo_fmt": "05/03/2026",
+      "fecha_pago_iso": "2026-03-06",
+      "fecha_pago_fmt": "06/03/2026",
+      "cargos_base_usd": 233.1,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 233.1,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 06/03/2026"
+    },
+    {
+      "id_factura": "G144212880",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-03-05",
+      "mes_clave": "2026-03",
+      "fecha_factura_fmt": "05/03/2026",
+      "periodo_fmt": "01/02/2026",
+      "fecha_pago_iso": "2026-03-05",
+      "fecha_pago_fmt": "05/03/2026",
+      "cargos_base_usd": 1039.31,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 1042.79,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 05/03/2026"
+    },
+    {
+      "id_factura": "G143404830",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-03-01",
+      "mes_clave": "2026-03",
+      "fecha_factura_fmt": "01/03/2026",
+      "periodo_fmt": "28/02/2026",
+      "fecha_pago_iso": "2026-03-01",
+      "fecha_pago_fmt": "01/03/2026",
+      "cargos_base_usd": 78.75,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 78.75,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 01/03/2026"
+    },
+    {
+      "id_factura": "G140701391",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-02-11",
+      "mes_clave": "2026-02",
+      "fecha_factura_fmt": "11/02/2026",
+      "periodo_fmt": "10/02/2026",
+      "fecha_pago_iso": "2026-02-11",
+      "fecha_pago_fmt": "11/02/2026",
+      "cargos_base_usd": 164.54,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 164.54,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 11/02/2026"
+    },
+    {
+      "id_factura": "G138813183",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-02-06",
+      "mes_clave": "2026-02",
+      "fecha_factura_fmt": "06/02/2026",
+      "periodo_fmt": "05/02/2026",
+      "fecha_pago_iso": "2026-02-06",
+      "fecha_pago_fmt": "06/02/2026",
+      "cargos_base_usd": 233.1,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 233.1,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 06/02/2026"
+    },
+    {
+      "id_factura": "G137572440",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-01-29",
+      "mes_clave": "2026-01",
+      "fecha_factura_fmt": "29/01/2026",
+      "periodo_fmt": "28/01/2026",
+      "fecha_pago_iso": "2026-01-29",
+      "fecha_pago_fmt": "29/01/2026",
+      "cargos_base_usd": 78.75,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 78.75,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 29/01/2026"
+    },
+    {
+      "id_factura": "G134912146",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-01-11",
+      "mes_clave": "2026-01",
+      "fecha_factura_fmt": "11/01/2026",
+      "periodo_fmt": "10/01/2026",
+      "fecha_pago_iso": "2026-01-11",
+      "fecha_pago_fmt": "11/01/2026",
+      "cargos_base_usd": 164.54,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 164.54,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 11/01/2026"
+    },
+    {
+      "id_factura": "G132989158",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-01-06",
+      "mes_clave": "2026-01",
+      "fecha_factura_fmt": "06/01/2026",
+      "periodo_fmt": "05/01/2026",
+      "fecha_pago_iso": "2026-01-06",
+      "fecha_pago_fmt": "06/01/2026",
+      "cargos_base_usd": 233.1,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 233.1,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 06/01/2026"
+    },
+    {
+      "id_factura": "G132722103",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-01-05",
+      "mes_clave": "2026-01",
+      "fecha_factura_fmt": "05/01/2026",
+      "periodo_fmt": "01/12/2025",
+      "fecha_pago_iso": "2026-01-05",
+      "fecha_pago_fmt": "05/01/2026",
+      "cargos_base_usd": 34.2,
+      "reembolso_usd": -32.3,
+      "importe_total_usd": 1.9,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 05/01/2026"
+    },
+    {
+      "id_factura": "G131897529",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2025-12-29",
+      "mes_clave": "2025-12",
+      "fecha_factura_fmt": "29/12/2025",
+      "periodo_fmt": "28/12/2025",
+      "fecha_pago_iso": "2025-12-29",
+      "fecha_pago_fmt": "29/12/2025",
+      "cargos_base_usd": 78.75,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 78.75,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 29/12/2025"
+    }
+  ],
+  "historial_mensual": [
+    {
+      "mes_clave": "2025-12",
+      "cuenta_num": 1,
+      "cantidad_facturas": 1,
+      "total_mes_usd": 78.75
+    },
+    {
+      "mes_clave": "2026-01",
+      "cuenta_num": 1,
+      "cantidad_facturas": 4,
+      "total_mes_usd": 478.29
+    },
+    {
+      "mes_clave": "2026-02",
+      "cuenta_num": 1,
+      "cantidad_facturas": 2,
+      "total_mes_usd": 397.64
+    },
+    {
+      "mes_clave": "2026-03",
+      "cuenta_num": 1,
+      "cantidad_facturas": 5,
+      "total_mes_usd": 1597.93
+    },
+    {
+      "mes_clave": "2026-04",
+      "cuenta_num": 1,
+      "cantidad_facturas": 3,
+      "total_mes_usd": 476.39
+    },
+    {
+      "mes_clave": "2026-05",
+      "cuenta_num": 1,
+      "cantidad_facturas": 3,
+      "total_mes_usd": 476.39
+    },
+    {
+      "mes_clave": "2026-06",
+      "cuenta_num": 1,
+      "cantidad_facturas": 3,
+      "total_mes_usd": 476.39
+    },
+    {
+      "mes_clave": "2026-07",
+      "cuenta_num": 1,
+      "cantidad_facturas": 3,
+      "total_mes_usd": 476.39
+    },
+    {
+      "mes_clave": "2026-08",
+      "cuenta_num": 1,
+      "cantidad_facturas": 3,
+      "total_mes_usd": 511.35
+    },
+    {
+      "mes_clave": "2026-09",
+      "cuenta_num": 1,
+      "cantidad_facturas": 3,
+      "total_mes_usd": 511.35
+    },
+    {
+      "mes_clave": "2026-10",
+      "cuenta_num": 1,
+      "cantidad_facturas": 3,
+      "total_mes_usd": 511.35
+    },
+    {
+      "mes_clave": "2026-10",
+      "cuenta_num": 2,
+      "cantidad_facturas": 1,
+      "total_mes_usd": 240.0
+    },
+    {
+      "mes_clave": "2026-11",
+      "cuenta_num": 1,
+      "cantidad_facturas": 4,
+      "total_mes_usd": 512.89
+    },
+    {
+      "mes_clave": "2026-12",
+      "cuenta_num": 1,
+      "cantidad_facturas": 2,
+      "total_mes_usd": 436.8
+    },
+    {
+      "mes_clave": "2026-12",
+      "cuenta_num": 2,
+      "cantidad_facturas": 1,
+      "total_mes_usd": 102.25
+    }
+  ],
+  "proximos_cortes": [
+    {
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_nombre": "SERVIALCO SAS",
+      "producto": "Visio Plan 2",
+      "cantidad": 5,
+      "frecuencia": "Mensual",
+      "fecha_corte_iso": "2026-12-28",
+      "fecha_corte_fmt": "28/12/2026",
+      "monto_estimado_usd": 78.75,
+      "moneda": "USD",
+      "origen_fecha": "Suscripción activa"
+    },
+    {
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_nombre": "SERVIALCO SAS",
+      "producto": "Planner y Project Plan 3",
+      "cantidad": 5,
+      "frecuencia": "Mensual",
+      "fecha_corte_iso": "2027-01-05",
+      "fecha_corte_fmt": "05/01/2027",
+      "monto_estimado_usd": 0.0,
+      "moneda": "USD",
+      "origen_fecha": "Suscripción activa"
+    },
+    {
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_nombre": "SERVIALCO SAS",
+      "producto": "Microsoft Teams Essentials",
+      "cantidad": 19,
+      "frecuencia": "Mensual",
+      "fecha_corte_iso": "2027-01-05",
+      "fecha_corte_fmt": "05/01/2027",
+      "monto_estimado_usd": 0.0,
+      "moneda": "USD",
+      "origen_fecha": "Suscripción activa"
+    },
+    {
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_nombre": "SERVIALCO SAS",
+      "producto": "Aplicaciones de Microsoft 365 para negocios",
+      "cantidad": 19,
+      "frecuencia": "Mensual",
+      "fecha_corte_iso": "2027-01-10",
+      "fecha_corte_fmt": "10/01/2027",
+      "monto_estimado_usd": 199.5,
+      "moneda": "USD",
+      "origen_fecha": "Suscripción activa"
+    },
+    {
+      "cuenta_num": 2,
+      "cuenta_etiqueta": "Cuenta MCA #2",
+      "perfil_nombre": "facturacion@servialco.com",
+      "producto": "Microsoft 365 Apps for business",
+      "cantidad": 3,
+      "frecuencia": "Anual",
+      "fecha_corte_iso": "2027-10-20",
+      "fecha_corte_fmt": "20/10/2027",
+      "monto_estimado_usd": 102.25,
+      "moneda": "USD",
+      "origen_fecha": "Suscripción activa"
+    }
+  ],
   "licencias": [
     {
-      "sku_part_number": "O365_BUSINESS",
-      "nombre": "Aplicaciones de Microsoft 365 para negocios",
-      "nombre_corto": "M365 Apps",
-      "precio_unitario_usd": 10.5,
+      "producto": "Aplicaciones de Microsoft 365 para negocios",
+      "es_pago": 1,
       "compradas": 36,
       "asignadas": 36,
-      "disponibles": 0,
-      "costo_asignado_usd": 378.0,
-      "costo_comprado_usd": 378.0
+      "disponibles": 0
     },
     {
-      "sku_part_number": "TEAMS_ESSENTIALS_AAD",
-      "nombre": "Microsoft Teams Essentials",
-      "nombre_corto": "Teams Essentials",
-      "precio_unitario_usd": 4.2,
+      "producto": "Microsoft Teams Essentials",
+      "es_pago": 1,
       "compradas": 19,
       "asignadas": 19,
-      "disponibles": 0,
-      "costo_asignado_usd": 79.8,
-      "costo_comprado_usd": 79.8
+      "disponibles": 0
     },
     {
-      "sku_part_number": "VISIOCLIENT",
-      "nombre": "Visio Plan 2",
-      "nombre_corto": "Visio Plan 2",
-      "precio_unitario_usd": 15.75,
+      "producto": "Visio Plan 2",
+      "es_pago": 1,
       "compradas": 5,
       "asignadas": 5,
-      "disponibles": 0,
-      "costo_asignado_usd": 78.75,
-      "costo_comprado_usd": 78.75
+      "disponibles": 0
     },
     {
-      "sku_part_number": "PROJECTPROFESSIONAL",
-      "nombre": "Planner y Project Plan 3",
-      "nombre_corto": "Planner / Project",
-      "precio_unitario_usd": 31.5,
+      "producto": "Planner y Project Plan 3",
+      "es_pago": 1,
       "compradas": 5,
       "asignadas": 5,
-      "disponibles": 0,
-      "costo_asignado_usd": 157.5,
-      "costo_comprado_usd": 157.5
+      "disponibles": 0
     },
     {
-      "sku_part_number": "POWER_BI_STANDARD",
-      "nombre": "Power BI (Gratis)",
-      "nombre_corto": "Power BI Gratis",
-      "precio_unitario_usd": 0.0,
-      "compradas": 1000000,
-      "asignadas": 4,
-      "disponibles": 999996,
-      "costo_asignado_usd": 0.0,
-      "costo_comprado_usd": 0.0
-    },
-    {
-      "sku_part_number": "FLOW_FREE",
-      "nombre": "Microsoft Power Automate Free",
-      "nombre_corto": "Power Automate Free",
-      "precio_unitario_usd": 0.0,
-      "compradas": 10000,
-      "asignadas": 3,
-      "disponibles": 9997,
-      "costo_asignado_usd": 0.0,
-      "costo_comprado_usd": 0.0
-    },
-    {
-      "sku_part_number": "WINDOWS_STORE",
-      "nombre": "WINDOWS_STORE",
-      "nombre_corto": "WINDOWS_STORE",
-      "precio_unitario_usd": 0.0,
+      "producto": "WINDOWS_STORE",
+      "es_pago": 1,
       "compradas": 25,
       "asignadas": 0,
-      "disponibles": 25,
-      "costo_asignado_usd": 0.0,
-      "costo_comprado_usd": 0.0
-    }
-  ],
-  "departamentos": [
-    {
-      "departamento": "Sin departamento asignado",
-      "usuarios": 42,
-      "costo_mensual_usd": 694.05
-    }
-  ],
-  "auditoria_facturacion": {
-    "factura": {
-      "origen": "azure_billing_api",
-      "etiqueta": "4 Facturas MCA Consolidadas",
-      "monto_usd": 822.3,
-      "total_con_impuestos_usd": 617.8,
-      "cantidad_facturas": 4,
-      "estado": "Sincronizado con Azure Billing"
+      "disponibles": 25
     },
-    "facturas_detalle": [
-      {
-        "cuenta_etiqueta": "Cuenta MCA #1",
-        "perfil_facturacion": "SERVIALCO SAS",
-        "id_factura": "G201957463",
-        "fecha_factura": "2026-11-29",
-        "fecha_vencimiento": "2026-11-29",
-        "subtotal_usd": 78.75,
-        "impuestos_usd": 0.0,
-        "total_usd": 78.75,
-        "moneda": "USD",
-        "estado_raw": "Paid",
-        "estado": "Pagada",
-        "origen": "azure_billing_api"
-      },
-      {
-        "cuenta_etiqueta": "Cuenta MCA #1",
-        "perfil_facturacion": "SERVIALCO SAS",
-        "id_factura": "G203419405",
-        "fecha_factura": "2026-12-06",
-        "fecha_vencimiento": "2026-12-06",
-        "subtotal_usd": 237.3,
-        "impuestos_usd": 0.0,
-        "total_usd": 237.3,
-        "moneda": "USD",
-        "estado_raw": "Paid",
-        "estado": "Pagada",
-        "origen": "azure_billing_api"
-      },
-      {
-        "cuenta_etiqueta": "Cuenta MCA #1",
-        "perfil_facturacion": "SERVIALCO SAS",
-        "id_factura": "G205688964",
-        "fecha_factura": "2026-12-11",
-        "fecha_vencimiento": "2026-12-11",
-        "subtotal_usd": 199.5,
-        "impuestos_usd": 0.0,
-        "total_usd": 199.5,
-        "moneda": "USD",
-        "estado_raw": "Paid",
-        "estado": "Pagada",
-        "origen": "azure_billing_api"
-      },
-      {
-        "cuenta_etiqueta": "Cuenta MCA #2",
-        "perfil_facturacion": "facturacion@servialco.com",
-        "id_factura": "G206489534",
-        "fecha_factura": "2026-12-15",
-        "fecha_vencimiento": "2026-12-15",
-        "subtotal_usd": 306.75,
-        "impuestos_usd": 0.0,
-        "total_usd": 102.25,
-        "moneda": "USD",
-        "estado_raw": "Paid",
-        "estado": "Pagada",
-        "origen": "azure_billing_api"
-      }
-    ],
-    "avisos_api": [],
-    "valor_nomina_digital_usd": 694.05,
-    "valor_comprometido_licencias_usd": 694.05,
-    "diferencia_ciclos_usd": -128.25
-  },
+    {
+      "producto": "Power BI (Gratis)",
+      "es_pago": 0,
+      "compradas": 1000000,
+      "asignadas": 4,
+      "disponibles": 999996
+    },
+    {
+      "producto": "Microsoft Power Automate Free",
+      "es_pago": 0,
+      "compradas": 10000,
+      "asignadas": 3,
+      "disponibles": 9997
+    }
+  ],
   "usuarios": [
     {
-      "nombre": "administrativo-SERVIALCO-6-PUESTOS",
-      "correo": "administrativo@servialcosas.onmicrosoft.com",
+      "nombre": "Erick Leandro Pedraza Angel-LAN",
+      "correo": "cableado2@servialcosas.onmicrosoft.com",
       "departamento": "Sin departamento asignado",
       "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Visio Plan 2",
-          "nombre_corto": "Visio Plan 2",
-          "precio_usd": 15.75
-        },
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Power Automate Free",
-          "nombre_corto": "Power Automate Free",
-          "precio_usd": 0.0
-        }
-      ],
-      "costo_mensual_usd": 26.25
-    },
-    {
-      "nombre": "Comercial-SERVIALCO",
-      "correo": "administrativos@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Power BI (Gratis)",
-          "nombre_corto": "Power BI Gratis",
-          "precio_usd": 0.0
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "Administrativo-operaciones",
-      "correo": "adminoperaciones@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Planner y Project Plan 3",
-          "nombre_corto": "Planner / Project",
-          "precio_usd": 31.5
-        },
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 42.0
-    },
-    {
-      "nombre": "Guillermo Niño-LAN",
-      "correo": "admoninfraestructura@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 14.7
-    },
-    {
-      "nombre": "Carlos Camacho-LAN",
-      "correo": "admonlan1@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 14.7
-    },
-    {
-      "nombre": "Diego  Anzola-LAN",
-      "correo": "admonlan2@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 14.7
-    },
-    {
-      "nombre": "Lorena Silva Leal- LAN",
-      "correo": "admonlan3@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        },
-        {
-          "nombre": "Microsoft Power Automate Free",
-          "nombre_corto": "Power Automate Free",
-          "precio_usd": 0.0
-        }
-      ],
-      "costo_mensual_usd": 14.7
-    },
-    {
-      "nombre": "Nicolás  Camargo-LAN",
-      "correo": "admonti1@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 14.7
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 3,
+      "licencias_de_pago": 3,
+      "licencias_lista": "Microsoft Teams Essentials | Visio Plan 2 | Aplicaciones de Microsoft 365 para negocios"
     },
     {
       "nombre": "Jose Almeciga-LAN",
       "correo": "admonti2@servialcosas.onmicrosoft.com",
       "departamento": "Sin departamento asignado",
       "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Visio Plan 2",
-          "nombre_corto": "Visio Plan 2",
-          "precio_usd": 15.75
-        },
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 30.45
-    },
-    {
-      "nombre": "Maycon Acosta-LAN",
-      "correo": "arquitectoFNA@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Visio Plan 2",
-          "nombre_corto": "Visio Plan 2",
-          "precio_usd": 15.75
-        },
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 30.45
-    },
-    {
-      "nombre": "Erick Leandro Pedraza Angel-LAN",
-      "correo": "cableado2@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Visio Plan 2",
-          "nombre_corto": "Visio Plan 2",
-          "precio_usd": 15.75
-        },
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 30.45
-    },
-    {
-      "nombre": "Compras-SERVIALCO",
-      "correo": "compras@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "Contabilidad- SERVIALCO",
-      "correo": "contabilidad@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 14.7
-    },
-    {
-      "nombre": "Nasly Chacón- LIDERDESERVICIOSTI-LAN",
-      "correo": "coordinador.tecnico@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 4.2
-    },
-    {
-      "nombre": "Daniel  Moreno-COORDINADOR FNA-MESA",
-      "correo": "coordinador_mesaFNA@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 14.7
-    },
-    {
-      "nombre": "David Garcia-APOYO FNA",
-      "correo": "documentadorFNA@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 14.7
-    },
-    {
-      "nombre": "Carolayn Acosta- Gerente Financiera",
-      "correo": "financiera@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "fnaadministrativos",
-      "correo": "fnaadministrativos@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "Harbey  Cubides-LAN",
-      "correo": "gestormonitoreo@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 14.7
-    },
-    {
-      "nombre": "Ingrid munoz-SERVIALCO INTERNACIONAL",
-      "correo": "ingrid.munoz@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "Jose Carvajal- LAN",
-      "correo": "jose.carvajal@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "Juridica- SERVIALCO",
-      "correo": "Juridica@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 10.5
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 3,
+      "licencias_de_pago": 3,
+      "licencias_lista": "Microsoft Teams Essentials | Visio Plan 2 | Aplicaciones de Microsoft 365 para negocios"
     },
     {
       "nombre": "Marco Antonio Romero-LAN",
       "correo": "liderprocesos@servialcosas.onmicrosoft.com",
       "departamento": "Sin departamento asignado",
       "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Visio Plan 2",
-          "nombre_corto": "Visio Plan 2",
-          "precio_usd": 15.75
-        },
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 30.45
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 3,
+      "licencias_de_pago": 3,
+      "licencias_lista": "Microsoft Teams Essentials | Visio Plan 2 | Aplicaciones de Microsoft 365 para negocios"
     },
     {
-      "nombre": "Daniel Moreno",
-      "correo": "liderserviciosti@servialcosas.onmicrosoft.com",
+      "nombre": "Maycon Acosta-LAN",
+      "correo": "arquitectoFNA@servialcosas.onmicrosoft.com",
       "departamento": "Sin departamento asignado",
       "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 4.2
-    },
-    {
-      "nombre": "liderti",
-      "correo": "liderti@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Power BI (Gratis)",
-          "nombre_corto": "Power BI Gratis",
-          "precio_usd": 0.0
-        }
-      ],
-      "costo_mensual_usd": 0.0
-    },
-    {
-      "nombre": "office1",
-      "correo": "office1@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "office2",
-      "correo": "office2@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "office3",
-      "correo": "office3@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "office4",
-      "correo": "office4@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "office4",
-      "correo": "office5@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "ICSCODE",
-      "correo": "office6@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "office 7",
-      "correo": "office7@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "Operaciones-SERVIALCO",
-      "correo": "Operaciones@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Planner y Project Plan 3",
-          "nombre_corto": "Planner / Project",
-          "precio_usd": 31.5
-        },
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 42.0
-    },
-    {
-      "nombre": "Brandon Arias-Operaciones",
-      "correo": "pm@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Power BI (Gratis)",
-          "nombre_corto": "Power BI Gratis",
-          "precio_usd": 0.0
-        }
-      ],
-      "costo_mensual_usd": 0.0
-    },
-    {
-      "nombre": "Jorge  Morales-OPERACIONES",
-      "correo": "pm_1@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Planner y Project Plan 3",
-          "nombre_corto": "Planner / Project",
-          "precio_usd": 31.5
-        },
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 42.0
-    },
-    {
-      "nombre": "Will Prasca",
-      "correo": "pm_2@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "Raúl Plata",
-      "correo": "pmjunior1@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Planner y Project Plan 3",
-          "nombre_corto": "Planner / Project",
-          "precio_usd": 31.5
-        }
-      ],
-      "costo_mensual_usd": 31.5
-    },
-    {
-      "nombre": "Diego  Barragán- APOYOFNA",
-      "correo": "procesos@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 4.2
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 3,
+      "licencias_de_pago": 3,
+      "licencias_lista": "Microsoft Teams Essentials | Visio Plan 2 | Aplicaciones de Microsoft 365 para negocios"
     },
     {
       "nombre": "Sandra  Bustos-LAN",
       "correo": "proyectosFNA@servialcosas.onmicrosoft.com",
       "departamento": "Sin departamento asignado",
       "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Planner y Project Plan 3",
-          "nombre_corto": "Planner / Project",
-          "precio_usd": 31.5
-        },
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 46.2
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 3,
+      "licencias_de_pago": 3,
+      "licencias_lista": "Microsoft Teams Essentials | Planner y Project Plan 3 | Aplicaciones de Microsoft 365 para negocios"
     },
     {
-      "nombre": "SERVIALCO  SAS",
-      "correo": "servialco@servialcosas.onmicrosoft.com",
+      "nombre": "Administrativo-operaciones",
+      "correo": "adminoperaciones@servialcosas.onmicrosoft.com",
       "departamento": "Sin departamento asignado",
       "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Power Automate Free",
-          "nombre_corto": "Power Automate Free",
-          "precio_usd": 0.0
-        },
-        {
-          "nombre": "Power BI (Gratis)",
-          "nombre_corto": "Power BI Gratis",
-          "precio_usd": 0.0
-        }
-      ],
-      "costo_mensual_usd": 10.5
-    },
-    {
-      "nombre": "SERVIALCO SAS",
-      "correo": "SERVIALCOSAS1@servialcosas.onmicrosoft.com",
-      "departamento": "Sin departamento asignado",
-      "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 14.7
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 2,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Planner y Project Plan 3 | Aplicaciones de Microsoft 365 para negocios"
     },
     {
       "nombre": "Andrés  Huertas-LAN",
       "correo": "soporte@servialcosas.onmicrosoft.com",
       "departamento": "Sin departamento asignado",
       "cargo": "",
-      "activo": true,
-      "pass_no_expira": true,
-      "licencias": [
-        {
-          "nombre": "Aplicaciones de Microsoft 365 para negocios",
-          "nombre_corto": "M365 Apps",
-          "precio_usd": 10.5
-        },
-        {
-          "nombre": "Microsoft Teams Essentials",
-          "nombre_corto": "Teams Essentials",
-          "precio_usd": 4.2
-        }
-      ],
-      "costo_mensual_usd": 14.7
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 2,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Microsoft Teams Essentials | Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Carlos Camacho-LAN",
+      "correo": "admonlan1@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 2,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Microsoft Teams Essentials | Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Contabilidad- SERVIALCO",
+      "correo": "contabilidad@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 2,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Microsoft Teams Essentials | Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Daniel  Moreno-COORDINADOR FNA-MESA",
+      "correo": "coordinador_mesaFNA@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 2,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Microsoft Teams Essentials | Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "David Garcia-APOYO FNA",
+      "correo": "documentadorFNA@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 2,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Microsoft Teams Essentials | Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Diego  Anzola-LAN",
+      "correo": "admonlan2@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 2,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Microsoft Teams Essentials | Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Guillermo Niño-LAN",
+      "correo": "admoninfraestructura@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 2,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Microsoft Teams Essentials | Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Harbey  Cubides-LAN",
+      "correo": "gestormonitoreo@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 2,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Microsoft Teams Essentials | Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Jorge  Morales-OPERACIONES",
+      "correo": "pm_1@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 2,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Planner y Project Plan 3 | Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Lorena Silva Leal- LAN",
+      "correo": "admonlan3@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 3,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Microsoft Teams Essentials | Aplicaciones de Microsoft 365 para negocios | Microsoft Power Automate Free"
+    },
+    {
+      "nombre": "Nicolás  Camargo-LAN",
+      "correo": "admonti1@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 2,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Microsoft Teams Essentials | Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Operaciones-SERVIALCO",
+      "correo": "Operaciones@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 2,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Planner y Project Plan 3 | Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "SERVIALCO SAS",
+      "correo": "SERVIALCOSAS1@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 2,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Microsoft Teams Essentials | Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "administrativo-SERVIALCO-6-PUESTOS",
+      "correo": "administrativo@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 3,
+      "licencias_de_pago": 2,
+      "licencias_lista": "Visio Plan 2 | Aplicaciones de Microsoft 365 para negocios | Microsoft Power Automate Free"
+    },
+    {
+      "nombre": "Carolayn Acosta- Gerente Financiera",
+      "correo": "financiera@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Comercial-SERVIALCO",
+      "correo": "administrativos@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 2,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Power BI (Gratis) | Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Compras-SERVIALCO",
+      "correo": "compras@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Daniel Moreno",
+      "correo": "liderserviciosti@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Microsoft Teams Essentials"
+    },
+    {
+      "nombre": "Diego  Barragán- APOYOFNA",
+      "correo": "procesos@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Microsoft Teams Essentials"
+    },
+    {
+      "nombre": "ICSCODE",
+      "correo": "office6@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Ingrid munoz-SERVIALCO INTERNACIONAL",
+      "correo": "ingrid.munoz@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Jose Carvajal- LAN",
+      "correo": "jose.carvajal@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Juridica- SERVIALCO",
+      "correo": "Juridica@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Nasly Chacón- LIDERDESERVICIOSTI-LAN",
+      "correo": "coordinador.tecnico@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Microsoft Teams Essentials"
+    },
+    {
+      "nombre": "Raúl Plata",
+      "correo": "pmjunior1@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Planner y Project Plan 3"
+    },
+    {
+      "nombre": "SERVIALCO  SAS",
+      "correo": "servialco@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 3,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Power BI (Gratis) | Aplicaciones de Microsoft 365 para negocios | Microsoft Power Automate Free"
+    },
+    {
+      "nombre": "Will Prasca",
+      "correo": "pm_2@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "fnaadministrativos",
+      "correo": "fnaadministrativos@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "office 7",
+      "correo": "office7@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "office1",
+      "correo": "office1@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "office2",
+      "correo": "office2@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "office3",
+      "correo": "office3@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "office4",
+      "correo": "office4@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "office4",
+      "correo": "office5@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 1,
+      "licencias_lista": "Aplicaciones de Microsoft 365 para negocios"
+    },
+    {
+      "nombre": "Brandon Arias-Operaciones",
+      "correo": "pm@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 0,
+      "licencias_lista": "Power BI (Gratis)"
+    },
+    {
+      "nombre": "liderti",
+      "correo": "liderti@servialcosas.onmicrosoft.com",
+      "departamento": "Sin departamento asignado",
+      "cargo": "",
+      "activo": 1,
+      "estado_texto": "Activo",
+      "cantidad_licencias": 1,
+      "licencias_de_pago": 0,
+      "licencias_lista": "Power BI (Gratis)"
     }
   ]
 }
