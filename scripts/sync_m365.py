@@ -8,6 +8,8 @@ CLIENT_ID = os.environ["M365_CLIENT_ID"]
 CLIENT_SECRET = os.environ["M365_CLIENT_SECRET"]
 BILLING_ACCOUNT_ID = os.environ.get("M365_BILLING_ACCOUNT_ID", "").strip()
 
+TZ_COLOMBIA = timezone(timedelta(hours=-5))
+
 
 def obtener_token(scope: str) -> str:
     url = f"https://login.microsoftonline.com/{TENANT_ID}/oauth2/v2.0/token"
@@ -41,7 +43,7 @@ def obtener_ultima_factura_mca(fallback: dict) -> dict:
             "origen": "fallback_config",
             "etiqueta": fallback.get("mes_corte", "Último Corte"),
             "monto_usd": round(float(fallback.get("monto_facturado_usd", 0.0)), 2),
-            "estado": "Registrado en configuración",
+            "estado": "Configuración base",
             "fecha_vencimiento": None,
         }
 
@@ -76,7 +78,7 @@ def obtener_ultima_factura_mca(fallback: dict) -> dict:
             "fecha_vencimiento": (ultima.get("dueDate") or "")[:10],
         }
     except Exception as exc:
-        print(f"[Aviso] Azure Billing API no disponible ({exc}). Usando fallback.")
+        print(f"[Aviso] Azure Billing API no disponible ({exc}). Usando configuración fallback.")
         return {
             "origen": "fallback_config",
             "etiqueta": fallback.get("mes_corte", "Último Corte"),
@@ -93,13 +95,13 @@ def main():
     catalogo_skus = config.get("skus", {})
     graph_token = obtener_token("https://graph.microsoft.com/.default")
 
-    # 1. Revisar política de caducidad de contraseñas del dominio
+    # 1. Política global de caducidad de contraseñas del dominio
     dominios = graph_get_all("https://graph.microsoft.com/v1.0/domains", graph_token)
     dominio_sin_expiracion = any(
         d.get("passwordValidityPeriodInDays") == 2147483647 for d in dominios
     )
 
-    # 2. Consultar inventario de licencias (/subscribedSkus) y mapear por skuId
+    # 2. Inventario oficial de suscripciones en el tenant (/subscribedSkus)
     skus_raw = graph_get_all("https://graph.microsoft.com/v1.0/subscribedSkus", graph_token)
 
     sku_por_id = {}
@@ -119,7 +121,7 @@ def main():
         meta = catalogo_skus.get(part_number)
         if not meta:
             if asignadas > 0:
-                print(f"[Aviso] SKU no registrado en config/precios_m365.json: {part_number}")
+                print(f"[Aviso] SKU no mapeado en config/precios_m365.json: {part_number}")
             meta = {
                 "nombre": part_number,
                 "nombre_corto": part_number,
@@ -159,10 +161,11 @@ def main():
     costo_asignado_total = round(costo_asignado_total, 2)
     costo_comprado_total = round(costo_comprado_total, 2)
 
-    # 3. Consultar usuarios miembros y construir detalle individual
+    # 3. Directorio de usuarios miembros en Entra ID
     users_url = (
         "https://graph.microsoft.com/v1.0/users"
-        "?$select=id,displayName,userPrincipalName,userType,accountEnabled,passwordPolicies,assignedLicenses"
+        "?$select=id,displayName,userPrincipalName,userType,accountEnabled,"
+        "passwordPolicies,assignedLicenses,department,jobTitle"
         "&$top=999"
     )
     todos_usuarios = graph_get_all(users_url, graph_token)
@@ -177,13 +180,21 @@ def main():
     cuentas_bloqueadas = total_usuarios - cuentas_activas
     pass_nunca_expira = 0
 
+    bloqueados_con_costo = 0
+    costo_bloqueados_usd = 0.0
+    gasto_por_depto = {}
     usuarios_detalle = []
+
     for u in usuarios:
+        activo = bool(u.get("accountEnabled"))
         sin_exp = dominio_sin_expiracion or (
             "DisablePasswordExpiration" in (u.get("passwordPolicies") or "")
         )
         if sin_exp:
             pass_nunca_expira += 1
+
+        departamento = (u.get("department") or "").strip() or "Sin departamento asignado"
+        cargo = (u.get("jobTitle") or "").strip()
 
         lics_usuario = []
         costo_usuario = 0.0
@@ -192,27 +203,57 @@ def main():
             if info_sku:
                 lics_usuario.append({
                     "nombre": info_sku["nombre"],
+                    "nombre_corto": info_sku["nombre_corto"],
                     "precio_usd": info_sku["precio_usd"],
                 })
                 costo_usuario += info_sku["precio_usd"]
 
         lics_usuario.sort(key=lambda x: x["precio_usd"], reverse=True)
+        costo_usuario = round(costo_usuario, 2)
+
+        if not activo and costo_usuario > 0:
+            bloqueados_con_costo += 1
+            costo_bloqueados_usd += costo_usuario
+
+        if departamento not in gasto_por_depto:
+            gasto_por_depto[departamento] = {"usuarios": 0, "costo_mensual_usd": 0.0}
+        gasto_por_depto[departamento]["usuarios"] += 1
+        gasto_por_depto[departamento]["costo_mensual_usd"] = round(
+            gasto_por_depto[departamento]["costo_mensual_usd"] + costo_usuario, 2
+        )
 
         usuarios_detalle.append({
             "nombre": u.get("displayName") or "Sin nombre",
             "correo": u.get("userPrincipalName") or "",
-            "activo": bool(u.get("accountEnabled")),
+            "departamento": departamento,
+            "cargo": cargo,
+            "activo": activo,
             "pass_no_expira": sin_exp,
             "licencias": lics_usuario,
-            "costo_mensual_usd": round(costo_usuario, 2),
+            "costo_mensual_usd": costo_usuario,
         })
 
-    # 4. Facturación y auditoría
+    departamentos_lista = [
+        {
+            "departamento": nombre_dep,
+            "usuarios": info["usuarios"],
+            "costo_mensual_usd": info["costo_mensual_usd"],
+        }
+        for nombre_dep, info in gasto_por_depto.items()
+    ]
+    departamentos_lista.sort(key=lambda x: (x["costo_mensual_usd"], x["usuarios"]), reverse=True)
+
+    # 4. Facturación y auditoría financiera
     ultima_factura = obtener_ultima_factura_mca(config.get("factura_manual_fallback", {}))
     diferencia_ciclos = round(costo_asignado_total - ultima_factura["monto_usd"], 2)
+    costo_licencias_libres = round(max(costo_comprado_total - costo_asignado_total, 0.0), 2)
+
+    ahora_utc = datetime.now(timezone.utc)
+    ahora_col = ahora_utc.astimezone(TZ_COLOMBIA)
 
     salida = {
-        "ultima_actualizacion_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "ultima_actualizacion_utc": ahora_utc.strftime("%Y-%m-%d %H:%M:%S UTC"),
+        "ultima_actualizacion_col": ahora_col.strftime("%Y-%m-%d %I:%M %p (Colombia)"),
         "kpis": {
             "total_usuarios": total_usuarios,
             "cuentas_activas": cuentas_activas,
@@ -220,8 +261,12 @@ def main():
             "pass_nunca_expira": pass_nunca_expira,
             "costo_real_asignado_usd": costo_asignado_total,
             "costo_licencias_compradas_usd": costo_comprado_total,
+            "costo_licencias_libres_usd": costo_licencias_libres,
+            "bloqueados_con_licencia_pago": bloqueados_con_costo,
+            "costo_bloqueados_usd": round(costo_bloqueados_usd, 2),
         },
         "licencias": licencias_detalle,
+        "departamentos": departamentos_lista,
         "auditoria_facturacion": {
             "factura": ultima_factura,
             "valor_nomina_digital_usd": costo_asignado_total,
@@ -235,7 +280,7 @@ def main():
     with open("data/m365_data.json", "w", encoding="utf-8") as out:
         json.dump(salida, out, ensure_ascii=False, indent=2)
 
-    print("Sincronización completada: data/m365_data.json generado con usuarios y licencias.")
+    print("Sincronización completada: data/m365_data.json actualizado desde Microsoft Graph API.")
 
 
 if __name__ == "__main__":
