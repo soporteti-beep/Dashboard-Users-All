@@ -3,237 +3,563 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal Multi-Consolas de TI</title>
-    
-    <!-- Fuentes e Íconos -->
-    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <title>Portal de Gobierno TI & Licenciamiento | SERVIALCO SAS</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    
+
     <style>
-        body { 
-            margin: 0; 
-            font-family: 'Google Sans', sans-serif; 
-            background: #f8f9fa; 
-            overflow: hidden; 
-            display: flex; 
-            flex-direction: column; 
+        * { box-sizing: border-box; }
+        :root {
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --sidebar-active: #0078d4;
+            --sidebar-text: #cbd5e1;
+            --sidebar-muted: #64748b;
+            --topbar-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --body-bg: #f4f6f9;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+            background: var(--body-bg);
+            color: #1e293b;
+            overflow: hidden;
+        }
+
+        .app-layout {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* SIDEBAR CORPORATIVO */
+        .sidebar {
+            width: 265px;
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            display: flex;
+            flex-direction: column;
+            transition: width 0.25s ease, transform 0.25s ease;
+            flex-shrink: 0;
+            z-index: 100;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.12);
+        }
+
+        .sidebar.collapsed {
+            width: 72px;
+        }
+
+        .brand-box {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .brand-logo {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #0078d4, #00a2ed);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            transition: opacity 0.2s;
+        }
+
+        .brand-title {
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .brand-sub {
+            color: #94a3b8;
+            font-size: 11px;
+        }
+
+        .sidebar.collapsed .brand-text,
+        .sidebar.collapsed .nav-section-title,
+        .sidebar.collapsed .nav-label,
+        .sidebar.collapsed .live-pill,
+        .sidebar.collapsed .sidebar-footer-text {
+            display: none;
+        }
+
+        .nav-scroll {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 14px 10px;
+        }
+
+        .nav-scroll::-webkit-scrollbar { width: 5px; }
+        .nav-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+
+        .nav-section-title {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--sidebar-muted);
+            padding: 14px 12px 6px;
+            white-space: nowrap;
+        }
+
+        .nav-btn {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: var(--sidebar-text);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 13px;
+            margin-bottom: 3px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: left;
+            transition: background 0.18s, color 0.18s;
+            white-space: nowrap;
+        }
+
+        .nav-btn i {
+            width: 20px;
+            text-align: center;
+            font-size: 15px;
+            color: #94a3b8;
+            flex-shrink: 0;
+            transition: color 0.18s;
+        }
+
+        .nav-btn:hover {
+            background: var(--sidebar-hover);
+            color: #ffffff;
+        }
+
+        .nav-btn:hover i {
+            color: #ffffff;
+        }
+
+        .nav-btn.active {
+            background: var(--sidebar-active);
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 2px 6px rgba(0, 120, 212, 0.35);
+        }
+
+        .nav-btn.active i {
+            color: #ffffff;
+        }
+
+        .sidebar.collapsed .nav-btn {
+            justify-content: center;
+            padding: 12px 0;
+        }
+
+        .live-pill {
+            margin-left: auto;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 10px;
+            background: rgba(16, 185, 129, 0.18);
+            color: #34d399;
+            border: 1px solid rgba(52, 211, 153, 0.3);
+        }
+
+        .nav-btn.active .live-pill {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+            border-color: transparent;
+        }
+
+        .sidebar-footer {
+            padding: 12px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 11px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 6px #22c55e;
+            flex-shrink: 0;
+        }
+
+        /* ÁREA PRINCIPAL */
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
             height: 100vh;
         }
-        
-        /* =========================================
-           1. BARRA DE NAVEGACIÓN PRIMARIA (CATEGORÍAS)
-        ========================================= */
-        .primary-nav { 
-            background: #1a73e8; /* Azul corporativo principal */
-            display: flex; 
-            padding: 0 20px; 
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
-            z-index: 10;
-            overflow-x: auto; /* Permite scroll horizontal si hay muchas pestañas */
+
+        .topbar {
+            height: 60px;
+            background: var(--topbar-bg);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 22px;
+            flex-shrink: 0;
+            gap: 12px;
         }
-        .primary-btn { 
-            background: none; 
-            border: none; 
-            padding: 16px 24px; 
-            font-size: 15px; 
-            font-weight: 500; 
-            color: rgba(255,255,255,0.7); 
-            cursor: pointer; 
-            border-bottom: 3px solid transparent; 
-            transition: all 0.2s; 
-            display: flex; 
-            align-items: center; 
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .toggle-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 7px;
+            border: 1px solid var(--border-color);
+            background: #f8fafc;
+            color: #334155;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            transition: all 0.15s;
+        }
+
+        .toggle-btn:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
             gap: 8px;
-            white-space: nowrap; /* Evita que el texto de los botones se corte */
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
-        .primary-btn:hover { color: #ffffff; }
-        .primary-btn.active { color: #ffffff; border-bottom-color: #ffffff; }
 
-        /* =========================================
-           2. BARRA DE NAVEGACIÓN SECUNDARIA (SUB-PESTAÑAS)
-        ========================================= */
-        .secondary-nav { 
-            background: #ffffff; 
-            display: flex; 
-            padding: 0 20px; 
-            box-shadow: 0 1px 2px rgba(0,0,0,0.05); 
-            overflow-x: auto; 
-            white-space: nowrap; 
-            z-index: 5;
-        }
-        
-        /* Ocultar grupos de sub-pestañas por defecto */
-        .sub-nav-group { display: none; width: 100%; gap: 5px; }
-        .sub-nav-group.active { display: flex; }
-        
-        .sub-btn { 
-            background: none; 
-            border: none; 
-            padding: 12px 20px; 
-            font-size: 14px; 
-            font-weight: 500; 
-            color: #5f6368; 
-            cursor: pointer; 
-            border-bottom: 3px solid transparent; 
-            transition: all 0.2s; 
-        }
-        .sub-btn:hover { background: #f1f3f4; color: #202124; }
-        .sub-btn.active { color: #1a73e8; border-bottom-color: #1a73e8; }
-
-        /* =========================================
-           3. ÁREA DEL DASHBOARD (IFRAMES)
-        ========================================= */
-        .iframe-container { 
-            flex-grow: 1; 
-            width: 100%; 
-            border: none; 
-            display: none; 
-            background: #f8f9fa;
-        }
-        .iframe-container.active { display: block; }
-
-        /* =========================================
-           4. FOOTER FIRMA
-        ========================================= */
-        .dashboard-footer {
-            background: #ffffff;
-            color: #5f6368;
-            text-align: center;
-            padding: 8px 0;
-            font-size: 12px;
+        .breadcrumb-cat {
+            color: #64748b;
             font-weight: 500;
-            border-top: 1px solid #e2e2e2;
+        }
+
+        .breadcrumb-sep {
+            color: #cbd5e1;
+            font-size: 11px;
+        }
+
+        .breadcrumb-current {
+            color: #0f172a;
+            font-weight: 600;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn {
+            height: 34px;
+            padding: 0 12px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: #ffffff;
+            color: #334155;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+
+        .action-btn:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+
+        .frame-wrapper {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            background: var(--body-bg);
+        }
+
+        #contentFrame {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+
+        .frame-loader {
+            position: absolute;
+            inset: 0;
+            background: rgba(244, 246, 249, 0.78);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #0078d4;
             z-index: 10;
         }
-        .dashboard-footer i {
-            color: #1a73e8;
-            margin-right: 4px;
+
+        .mobile-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 90;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                transform: translateX(-100%);
+                width: 265px !important;
+            }
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+            .mobile-overlay.active {
+                display: block;
+            }
+            .breadcrumb-cat, .breadcrumb-sep {
+                display: none;
+            }
+            .action-btn span {
+                display: none;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- Nivel 1: Categorías Principales -->
-    <div class="primary-nav">
-        <button class="primary-btn active" onclick="switchCategory(event, 'grupo-consolas')">
-            <i class="fa-solid fa-cloud"></i> Consolas y Correos
-        </button>
-        <button class="primary-btn" onclick="switchCategory(event, 'grupo-antivirus')">
-            <i class="fa-solid fa-shield-halved"></i> Seguridad Antivirus
-        </button>
-        <button class="primary-btn" onclick="switchCategory(event, 'grupo-autocad-nitro')">
-            <i class="fa-solid fa-pen-ruler"></i> Autocad - Nitro
-        </button>
-        <!-- NUEVA CATEGORÍA PRINCIPAL: INVENTARIO -->
-        <button class="primary-btn" onclick="switchCategory(event, 'grupo-inventario')">
-            <i class="fa-solid fa-boxes-stacked"></i> Inventario
-        </button>
+<div class="app-layout">
+    <div id="mobileOverlay" class="mobile-overlay"></div>
+
+    <!-- MENÚ LATERAL -->
+    <aside id="sidebar" class="sidebar">
+        <div class="brand-box">
+            <div class="brand-logo"><i class="fa-solid fa-layer-group"></i></div>
+            <div class="brand-text">
+                <span class="brand-title">SERVIALCO TI</span>
+                <span class="brand-sub">Control de Licencias & Nube</span>
+            </div>
+        </div>
+
+        <nav class="nav-scroll">
+            <div class="nav-section-title">Auditoría Ejecutiva</div>
+            <button class="nav-btn" data-key="financiero" data-file="financiero.html" data-cat="Auditoría Ejecutiva" data-title="Consolidado Financiero TI" title="Consolidado Financiero TI">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span class="nav-label">Resumen Financiero</span>
+            </button>
+
+            <div class="nav-section-title">Consolas y Correos</div>
+            <button class="nav-btn active" data-key="microsoft" data-file="microsoft.html" data-cat="Consolas y Correos" data-title="Microsoft 365 - Entra ID" title="Microsoft 365 - Entra ID">
+                <i class="fa-brands fa-microsoft"></i>
+                <span class="nav-label">Microsoft 365</span>
+                <span class="live-pill">API</span>
+            </button>
+            <button class="nav-btn" data-key="servialco" data-file="servialco.html" data-cat="Consolas y Correos" data-title="Consola SERVIALCO" title="Consola SERVIALCO">
+                <i class="fa-solid fa-envelope-open-text"></i>
+                <span class="nav-label">SERVIALCO</span>
+            </button>
+            <button class="nav-btn" data-key="construsalco" data-file="construsalco.html" data-cat="Consolas y Correos" data-title="Consola CONSTRUSALCO" title="Consola CONSTRUSALCO">
+                <i class="fa-solid fa-building"></i>
+                <span class="nav-label">CONSTRUSALCO</span>
+            </button>
+            <button class="nav-btn" data-key="utinnovafna" data-file="utinnovafna.html" data-cat="Consolas y Correos" data-title="Consola UTINNOVAFNA" title="Consola UTINNOVAFNA">
+                <i class="fa-solid fa-network-wired"></i>
+                <span class="nav-label">UTINNOVAFNA</span>
+            </button>
+            <button class="nav-btn" data-key="artecsas" data-file="artecsas.html" data-cat="Consolas y Correos" data-title="Consola ARTECSAS" title="Consola ARTECSAS">
+                <i class="fa-solid fa-briefcase"></i>
+                <span class="nav-label">ARTECSAS</span>
+            </button>
+
+            <div class="nav-section-title">Seguridad Antivirus</div>
+            <button class="nav-btn" data-key="sophos" data-file="sophos.html" data-cat="Seguridad Antivirus" data-title="Sophos Central Endpoint" title="Sophos Central">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span class="nav-label">Sophos Central</span>
+            </button>
+            <button class="nav-btn" data-key="trellix" data-file="trellix.html" data-cat="Seguridad Antivirus" data-title="Trellix Endpoint Security" title="Trellix Antivirus">
+                <i class="fa-solid fa-user-shield"></i>
+                <span class="nav-label">Trellix Security</span>
+            </button>
+
+            <div class="nav-section-title">Diseño y Productividad</div>
+            <button class="nav-btn" data-key="autocad" data-file="autocad.html" data-cat="Diseño y Productividad" data-title="Autodesk AutoCAD" title="Autodesk AutoCAD">
+                <i class="fa-solid fa-compass-drafting"></i>
+                <span class="nav-label">Autodesk AutoCAD</span>
+            </button>
+            <button class="nav-btn" data-key="nitro" data-file="nitro.html" data-cat="Diseño y Productividad" data-title="Nitro Pro PDF" title="Nitro Pro PDF">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span class="nav-label">Nitro Pro PDF</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            <span class="sidebar-footer-text">GitHub Actions · Sync Diario</span>
+        </div>
+    </aside>
+
+    <!-- CONTENEDOR DE VISTAS -->
+    <div class="main-area">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="toggleSidebarBtn" class="toggle-btn" title="Alternar menú lateral">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="breadcrumb">
+                    <span id="breadCat" class="breadcrumb-cat">Consolas y Correos</span>
+                    <i class="fa-solid fa-chevron-right breadcrumb-sep"></i>
+                    <span id="breadTitle" class="breadcrumb-current">Microsoft 365 - Entra ID</span>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+                <button id="refreshFrameBtn" class="action-btn" title="Recargar datos de la vista actual">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span>Actualizar vista</span>
+                </button>
+                <button id="openNewTabBtn" class="action-btn" title="Abrir vista actual en pestaña completa">
+                    <i class="fa-solid fa-up-right-from-square"></i>
+                    <span>Pantalla completa</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="frame-wrapper">
+            <div id="frameLoader" class="frame-loader">
+                <i class="fa-solid fa-circle-notch fa-spin"></i> Cargando módulo...
+            </div>
+            <iframe id="contentFrame" src="microsoft.html" title="Vista activa del Dashboard"></iframe>
+        </div>
     </div>
+</div>
 
-    <!-- Nivel 2: Sub-pestañas -->
-    <div class="secondary-nav">
-        
-        <!-- Grupo 1: Consolas (Activo por defecto) -->
-        <div id="grupo-consolas" class="sub-nav-group active">
-            <button class="sub-btn active" onclick="openDashboard(event, 'vista-servialco')">SERVIALCO</button>
-            <button class="sub-btn" onclick="openDashboard(event, 'vista-construsalco')">CONSTRUSALCO</button>
-            <button class="sub-btn" onclick="openDashboard(event, 'vista-utinnovafna')">UTINNOVAFNA</button> 
-            <button class="sub-btn" onclick="openDashboard(event, 'vista-artecsas')">ARTECSAS</button> 
-            <button class="sub-btn" onclick="openDashboard(event, 'vista-microsoft')">Microsoft 365</button>
-            <button class="sub-btn" onclick="openDashboard(event, 'vista-financiero')">Cuentas Secundarias</button>
-        </div>
+<script>
+    const sidebar = document.getElementById("sidebar");
+    const mobileOverlay = document.getElementById("mobileOverlay");
+    const toggleBtn = document.getElementById("toggleSidebarBtn");
+    const contentFrame = document.getElementById("contentFrame");
+    const frameLoader = document.getElementById("frameLoader");
+    const breadCat = document.getElementById("breadCat");
+    const breadTitle = document.getElementById("breadTitle");
+    const navButtons = Array.from(document.querySelectorAll(".nav-btn"));
 
-        <!-- Grupo 2: Antivirus -->
-        <div id="grupo-antivirus" class="sub-nav-group">
-            <button class="sub-btn" onclick="openDashboard(event, 'vista-trellix')">Trellix</button>
-            <button class="sub-btn" onclick="openDashboard(event, 'vista-sophos')">Sophos</button>
-        </div>
+    let currentFile = "microsoft.html";
 
-        <!-- Grupo 3: Autocad - Nitro -->
-        <div id="grupo-autocad-nitro" class="sub-nav-group">
-            <button class="sub-btn" onclick="openDashboard(event, 'vista-autocad')">Autocad</button>
-            <button class="sub-btn" onclick="openDashboard(event, 'vista-nitro')">Nitro</button>
-        </div>
+    function activateView(btn, updateHash = true) {
+        if (!btn) return;
 
-        <!-- Grupo 4: Inventario -->
-        <div id="grupo-inventario" class="sub-nav-group">
-            <button class="sub-btn" onclick="openDashboard(event, 'vista-inv-ays-construsalco')">AYS CONSTRUSALCO</button>
-            <button class="sub-btn" onclick="openDashboard(event, 'vista-inv-servialco')">SERVIALCO SAS</button>
-            <button class="sub-btn" onclick="openDashboard(event, 'vista-inv-unicat')">UNICAT</button>
-            <button class="sub-btn" onclick="openDashboard(event, 'vista-inv-ays-servialco')">AYS SERVIALCO</button>
-            <button class="sub-btn" onclick="openDashboard(event, 'vista-inv-arky')">ARKY</button>
-        </div>
+        navButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
 
-    </div>
+        const file = btn.dataset.file;
+        const key = btn.dataset.key;
+        currentFile = file;
 
-    <!-- ÁREA DE CARGA DE DASHBOARDS (Iframes) -->
-    
-    <!-- Iframes de Consolas -->
-    <iframe id="vista-servialco" class="iframe-container active" src="servialco.html"></iframe>
-    <iframe id="vista-construsalco" class="iframe-container" src="construsalco.html"></iframe>
-    <iframe id="vista-utinnovafna" class="iframe-container" src="utinnovafna.html"></iframe>
-    <iframe id="vista-artecsas" class="iframe-container" src="artecsas.html"></iframe>
-    <iframe id="vista-microsoft" class="iframe-container" src="microsoft.html"></iframe>
-    <iframe id="vista-financiero" class="iframe-container" src="financiero.html"></iframe>
+        breadCat.textContent = btn.dataset.cat;
+        breadTitle.textContent = btn.dataset.title;
 
-    <!-- Iframes de Antivirus -->
-    <iframe id="vista-trellix" class="iframe-container" src="trellix.html"></iframe>
-    <iframe id="vista-sophos" class="iframe-container" src="sophos.html"></iframe>
+        frameLoader.style.display = "flex";
+        contentFrame.src = `${file}?v=${Date.now()}`;
 
-    <!-- Iframes de Autocad y Nitro -->
-    <iframe id="vista-autocad" class="iframe-container" src="autocad.html"></iframe>
-    <iframe id="vista-nitro" class="iframe-container" src="nitro.html"></iframe>
-
-    <!-- Iframes de Inventario -->
-    <iframe id="vista-inv-ays-construsalco" class="iframe-container" src="inv_ays_construsalco.html"></iframe>
-    <iframe id="vista-inv-servialco" class="iframe-container" src="inv_servialco.html"></iframe>
-    <iframe id="vista-inv-unicat" class="iframe-container" src="inv_unicat.html"></iframe>
-    <iframe id="vista-inv-ays-servialco" class="iframe-container" src="inv_ays_servialco.html"></iframe>
-    <iframe id="vista-inv-arky" class="iframe-container" src="inv_arky.html"></iframe>
-
-    <!-- PIE DE PÁGINA (FIRMA) -->
-    <div class="dashboard-footer">
-        <i class="fa-solid fa-code"></i> Dashboard Analítico Multi-Consolas · Desarrollado por <strong>Alejandro Garcia</strong> · Soporte TI
-    </div>
-
-    <script>
-        // Función para cambiar la Categoría Principal
-        function switchCategory(evt, groupId) {
-            let primaryBtns = document.getElementsByClassName("primary-btn");
-            for (let i = 0; i < primaryBtns.length; i++) {
-                primaryBtns[i].classList.remove("active");
-            }
-            evt.currentTarget.classList.add("active");
-
-            let subGroups = document.getElementsByClassName("sub-nav-group");
-            for (let i = 0; i < subGroups.length; i++) {
-                subGroups[i].classList.remove("active");
-            }
-            
-            let targetGroup = document.getElementById(groupId);
-            targetGroup.classList.add("active");
-
-            let firstSubBtn = targetGroup.querySelector('.sub-btn');
-            if(firstSubBtn) {
-                firstSubBtn.click();
-            }
+        if (updateHash) {
+            history.replaceState(null, "", `#${key}`);
         }
 
-        // Función para cambiar de Dashboard (Iframe)
-        function openDashboard(evt, iframeId) {
-            let iframes = document.getElementsByClassName("iframe-container");
-            for (let i = 0; i < iframes.length; i++) {
-                iframes[i].classList.remove("active");
-            }
-            
-            let subBtns = document.getElementsByClassName("sub-btn");
-            for (let i = 0; i < subBtns.length; i++) {
-                subBtns[i].classList.remove("active");
-            }
-
-            document.getElementById(iframeId).classList.add("active");
-            evt.currentTarget.classList.add("active");
+        if (window.innerWidth <= 900) {
+            sidebar.classList.remove("mobile-open");
+            mobileOverlay.classList.remove("active");
         }
-    </script>
+    }
+
+    contentFrame.addEventListener("load", () => {
+        frameLoader.style.display = "none";
+    });
+
+    navButtons.forEach(btn => {
+        btn.addEventListener("click", () => activateView(btn, true));
+    });
+
+    toggleBtn.addEventListener("click", () => {
+        if (window.innerWidth <= 900) {
+            sidebar.classList.toggle("mobile-open");
+            mobileOverlay.classList.toggle("active");
+        } else {
+            sidebar.classList.toggle("collapsed");
+        }
+    });
+
+    mobileOverlay.addEventListener("click", () => {
+        sidebar.classList.remove("mobile-open");
+        mobileOverlay.classList.remove("active");
+    });
+
+    document.getElementById("refreshFrameBtn").addEventListener("click", () => {
+        frameLoader.style.display = "flex";
+        contentFrame.src = `${currentFile}?t=${Date.now()}`;
+    });
+
+    document.getElementById("openNewTabBtn").addEventListener("click", () => {
+        window.open(currentFile, "_blank", "noopener");
+    });
+
+    // Restaurar pestaña desde el hash de la URL si existe (ej. #financiero)
+    window.addEventListener("DOMContentLoaded", () => {
+        const hashKey = window.location.hash.replace("#", "").trim().toLowerCase();
+        if (hashKey) {
+            const targetBtn = navButtons.find(b => b.dataset.key === hashKey);
+            if (targetBtn) {
+                activateView(targetBtn, false);
+            }
+        }
+    });
+</script>
 </body>
 </html>
