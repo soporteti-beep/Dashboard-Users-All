@@ -3,764 +3,197 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Microsoft 365 - Entra ID | SERVIALCO SAS</title>
+    <title>Microsoft 365 - Consola & Facturación | SERVIALCO SAS</title>
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            margin: 0;
-            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-            background: #f4f6f9;
-            color: #1e293b;
-        }
-        .container { width: 100%; max-width: 1460px; margin: auto; padding: 22px 28px 50px; }
-
-        .page-banner {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 18px 24px;
-            margin-bottom: 22px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 14px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-        }
-
-        .banner-left h1 {
-            margin: 0;
-            font-size: 21px;
-            font-weight: 700;
-            color: #0f172a;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .banner-left h1 i { color: #0078d4; font-size: 23px; }
-        .banner-sub { font-size: 12px; color: #64748b; margin-top: 4px; }
-
-        .banner-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-
-        .sync-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            font-size: 12px;
-            font-weight: 600;
-            padding: 6px 13px;
-            border-radius: 20px;
-            border: 1px solid #bbf7d0;
-            background: #f0fdf4;
-            color: #15803d;
-        }
-        .sync-badge.loading { background: #f8fafc; border-color: #e2e8f0; color: #475569; }
-
-        .btn-outline {
-            height: 34px;
-            padding: 0 13px;
-            border-radius: 6px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #334155;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.15s;
-        }
-        .btn-outline:hover { background: #f1f5f9; border-color: #94a3b8; color: #0f172a; }
-
-        .finops-banner {
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 13px 18px;
-            border-radius: 8px;
-            margin-bottom: 22px;
-            font-size: 13px;
-        }
-        .finops-banner.warning {
-            display: flex;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            border-left: 4px solid #dc2626;
-            color: #991b1b;
-        }
-        .finops-banner.clean {
-            display: flex;
-            background: #f0fdf4;
-            border: 1px solid #bbf7d0;
-            border-left: 4px solid #16a34a;
-            color: #166534;
-        }
-
-        /* KPIs SUPERIORES */
-        .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin-bottom: 24px; }
-        .kpi {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            min-height: 136px;
-            padding: 20px;
-            position: relative;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-            overflow: hidden;
-        }
-        .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
-        .kpi.blue::before { background: #0078d4; }
-        .kpi.green::before { background: #107c10; }
-        .kpi.red::before { background: #d83b01; }
-        .kpi.yellow::before { background: #ffb900; }
-
-        .kpi-title { font-size: 13px; font-weight: 600; color: #64748b; margin-bottom: 10px; }
-        .kpi-value { font-size: 29px; font-weight: 700; line-height: 1.15; color: #0f172a; }
-        .kpi-value.green-text { color: #107c10; }
-        .kpi-subtitle { margin-top: 8px; font-size: 12px; color: #64748b; }
-        .kpi-icon { position: absolute; right: 18px; top: 20px; font-size: 20px; color: #94a3b8; }
-
-        /* GRÁFICAS DE LICENCIAS */
-        .charts-grid { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 18px; margin-bottom: 24px; }
-        .card {
-            background: #ffffff;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-            padding: 20px;
-        }
-        .card-header { border-bottom: 1px solid #f1f5f9; padding-bottom: 12px; margin-bottom: 15px; }
-        .card-title { font-size: 16px; font-weight: 700; margin: 0; color: #0f172a; }
-        .card-description { font-size: 12px; color: #64748b; margin-top: 4px; }
-        .chart-container { position: relative; height: 280px; }
-
-        /* SECCIÓN FINANCIERA MES A MES Y PROYECCIÓN */
-        .cost-section { margin-bottom: 24px; }
-        .billing-kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            margin-top: 16px;
-        }
-        .cost-box { border-radius: 9px; padding: 17px; border: 1px solid #e2e8f0; }
-        .cost-box.blue { background: #f8fbff; border-color: #bfdbfe; }
-        .cost-box.yellow { background: #fefce8; border-color: #fde68a; }
-        .cost-box.green { background: #f0fdf4; border-color: #bbf7d0; }
-        .cost-box.gray { background: #f8fafc; border-color: #e2e8f0; }
-
-        .cost-label { font-size: 12.5px; color: #334155; font-weight: 700; }
-        .cost-value { font-size: 26px; font-weight: 700; margin-top: 7px; color: #0f172a; }
-        .blue-value { color: #0078d4; }
-        .green-value { color: #15803d; }
-        .yellow-value { color: #b45309; }
-        .cost-description { font-size: 11.5px; color: #475569; margin-top: 9px; line-height: 1.45; }
-
-        .account-split-pills {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 9px;
-        }
-        .acc-pill {
-            font-size: 11px;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 6px;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            color: #1e293b;
-        }
-        .acc-pill.c1 { border-color: #93c5fd; color: #1d4ed8; background: #eff6ff; }
-        .acc-pill.c2 { border-color: #c4b5fd; color: #6d28d9; background: #f5f3ff; }
-
-        /* PANEL DOBLE: HISTORIAL IZQUIERDA | PROYECCIÓN DERECHA */
-        .billing-split-grid {
-            display: grid;
-            grid-template-columns: 1.08fr 1fr;
-            gap: 18px;
-            margin-top: 20px;
-        }
-        .subpanel {
-            border: 1px solid #e2e8f0;
-            border-radius: 9px;
-            background: #ffffff;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-        .subpanel-header {
-            background: #f8fafc;
-            padding: 13px 16px;
-            border-bottom: 1px solid #e2e8f0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .subpanel-title {
-            font-size: 14px;
-            font-weight: 700;
-            color: #0f172a;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .subpanel-sub { font-size: 11.5px; color: #64748b; }
-        .subpanel-body { padding: 16px; flex: 1; }
-
-        .history-chart-box { position: relative; height: 215px; margin-bottom: 14px; }
-
-        .section-mini-title {
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #334155;
-            margin: 16px 0 8px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .section-mini-title:first-child { margin-top: 0; }
-
-        .cycle-note {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-left: 3px solid #0078d4;
-            border-radius: 6px;
-            padding: 10px 12px;
-            font-size: 12px;
-            color: #475569;
-            margin-top: 12px;
-            line-height: 1.45;
-        }
-
-        /* DETALLE DE FACTURAS INDIVIDUALES */
-        .invoices-subcard {
-            margin-top: 20px;
-            border: 1px solid #e2e8f0;
-            border-radius: 9px;
-            overflow: hidden;
-        }
-        .invoices-subheader {
-            background: #f8fafc;
-            padding: 11px 16px;
-            font-size: 13px;
-            font-weight: 700;
-            color: #1e293b;
-            border-bottom: 1px solid #e2e8f0;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .month-select {
-            height: 31px;
-            padding: 0 10px;
-            border-radius: 6px;
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            font-size: 12px;
-            font-weight: 600;
-            color: #1e293b;
-            outline: none;
-        }
-
-        .inv-status {
-            display: inline-block;
-            padding: 3px 9px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-        .inv-status.paid { background: #dcfce7; color: #15803d; }
-        .inv-status.due { background: #fef3c7; color: #b45309; }
-        .inv-status.past { background: #fee2e2; color: #b91c1c; }
-        .inv-status.fallback { background: #f1f5f9; color: #475569; }
-
-        .credit-text { color: #0284c7; font-weight: 700; white-space: nowrap; }
-
-        .api-notice {
-            display: none;
-            margin-top: 14px;
-            padding: 12px 15px;
-            border-radius: 6px;
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            border-left: 4px solid #0078d4;
-            font-size: 12.5px;
-            color: #1e3a8a;
-            line-height: 1.5;
-        }
-
-        /* TABLAS GENERALES */
-        .two-col-tables { display: grid; grid-template-columns: 1.65fr 1fr; gap: 18px; margin-bottom: 24px; }
-        .table-scroll { overflow-x: auto; }
-        .clean-table { width: 100%; border-collapse: collapse; }
-        .clean-table th {
-            background: #f8fafc;
-            color: #475569;
-            font-weight: 700;
-            font-size: 11.5px;
-            text-align: left;
-            padding: 10px 11px;
-            border-bottom: 1px solid #e2e8f0;
-            white-space: nowrap;
-        }
-        .clean-table td {
-            padding: 10px 11px;
-            border-bottom: 1px solid #f1f5f9;
-            font-size: 12.5px;
-            color: #1e293b;
-        }
-        .clean-table tr:hover { background: #f8fafc; }
-        .license-name { font-weight: 600; color: #0f172a; }
-        .amount { font-weight: 700; color: #15803d; white-space: nowrap; }
-        .amount-blue { font-weight: 700; color: #0078d4; white-space: nowrap; }
-
-        .badge-avail { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; }
-        .badge-avail.ok { background: #dcfce7; color: #15803d; }
-        .badge-avail.warn { background: #fef3c7; color: #b45309; }
-
-        /* DIRECTORIO DE USUARIOS */
-        .users-section { margin-top: 8px; }
-        .table-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin: 16px 0; flex-wrap: wrap; }
-        .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-        .pill-btn {
-            border: 1px solid #cbd5e1;
-            background: #ffffff;
-            color: #475569;
-            border-radius: 18px;
-            padding: 6px 12px;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-        .pill-btn:hover { background: #f1f5f9; }
-        .pill-btn.active { background: #0078d4; border-color: #0078d4; color: #ffffff; }
-
-        .toolbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-        .search-box { position: relative; width: 300px; max-width: 100%; }
-        .search-box i { position: absolute; left: 12px; top: 10px; color: #94a3b8; font-size: 13px; }
-        .search-box input {
-            width: 100%;
-            height: 35px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            padding: 0 12px 0 34px;
-            outline: none;
-            font-size: 12.5px;
-        }
-        .search-box input:focus { border-color: #0078d4; box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.15); }
-        .user-count { font-size: 12.5px; color: #64748b; }
-
-        .table-wrapper { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 8px; max-height: 540px; }
-        .users-table { width: 100%; border-collapse: collapse; min-width: 980px; }
-        .users-table thead th {
-            background: #f8fafc;
-            padding: 12px;
-            text-align: left;
-            font-size: 12px;
-            color: #475569;
-            border-bottom: 1px solid #e2e8f0;
-            position: sticky;
-            top: 0;
-            z-index: 1;
-        }
-        .users-table td { padding: 11px 12px; font-size: 12.5px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
-        .users-table tbody tr:hover { background: #f8fbff; }
-        .user-name { font-weight: 600; color: #0f172a; }
-        .user-sub { font-size: 11px; color: #64748b; margin-top: 2px; }
-        .username { color: #475569; }
-
-        .status { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; }
-        .status.active { color: #15803d; }
-        .status.blocked { color: #dc2626; }
-        .status i { font-size: 8px; }
-
-        .license-tag {
-            display: inline-block;
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
-            color: #1d4ed8;
-            border-radius: 4px;
-            padding: 3px 7px;
-            margin: 2px;
-            font-size: 10.5px;
-            font-weight: 600;
-        }
-        .lic-free { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
-        .lic-none {
-            color: #b91c1c;
-            font-weight: 600;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            padding: 3px 7px;
-            border-radius: 4px;
-            font-size: 10.5px;
-        }
-        .cost-user { font-weight: 700; color: #15803d; white-space: nowrap; }
-
-        .error-msg {
-            background: #fef2f2;
-            color: #b91c1c;
-            padding: 16px;
-            border-radius: 8px;
-            text-align: center;
-            margin-bottom: 20px;
-            display: none;
-            font-weight: 600;
-            border: 1px solid #fecaca;
-        }
-
-        footer { text-align: center; color: #64748b; font-size: 11.5px; padding: 26px 0 4px; }
-
-        @media (max-width: 1180px) {
-            .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-            .billing-kpi-grid { grid-template-columns: repeat(2, 1fr); }
-            .billing-split-grid { grid-template-columns: 1fr; }
-            .charts-grid { grid-template-columns: 1fr; }
-            .two-col-tables { grid-template-columns: 1fr; }
-        }
-        @media (max-width: 650px) {
-            .container { padding: 14px 12px 30px; }
-            .kpi-grid, .billing-kpi-grid { grid-template-columns: 1fr; }
-        }
-        @media print {
-            body { background: #ffffff; }
-            .btn-outline, .table-toolbar, .month-select { display: none !important; }
-            .table-wrapper { max-height: none; overflow: visible; }
-            .card, .kpi { box-shadow: none; break-inside: avoid; }
-        }
-    </style>
+    <link rel="stylesheet" href="assets/css/microsoft.css">
 </head>
 <body>
 
 <div class="container">
-    <!-- ENCABEZADO -->
     <div class="page-banner">
         <div class="banner-left">
-            <h1><i class="fa-brands fa-microsoft"></i> Microsoft 365 & Entra ID · Consola en Vivo</h1>
-            <div class="banner-sub">Sincronización directa con Microsoft Graph API y las 2 cuentas de facturación MCA de SERVIALCO SAS</div>
+            <h1><i class="fa-brands fa-microsoft"></i> Microsoft 365 · Facturas, Pagos y Directorio</h1>
+            <div class="banner-sub">Valores reales extraídos por API y procesados con SQL desde tus cuentas de Microsoft 365</div>
         </div>
         <div class="banner-right">
-            <div id="syncBadge" class="sync-badge loading">
-                <i class="fa-solid fa-rotate fa-spin"></i> Consultando API...
+            <div id="syncBadge" class="sync-badge">
+                <i class="fa-solid fa-rotate fa-spin"></i> Cargando tablas SQL...
             </div>
-            <button id="exportCsvBtn" class="btn-outline" title="Descargar reporte actual a Excel / CSV">
-                <i class="fa-solid fa-file-arrow-down"></i> Exportar vista
+            <button id="exportCsvBtn" class="btn-outline">
+                <i class="fa-solid fa-file-csv"></i> Exportar facturas
             </button>
-            <button onclick="window.print()" class="btn-outline" title="Imprimir o guardar en PDF">
+            <button onclick="window.print()" class="btn-outline">
                 <i class="fa-solid fa-print"></i> PDF
             </button>
         </div>
     </div>
 
     <div id="errorMessage" class="error-msg">
-        ⚠️ No se pudo leer <strong>data/m365_data.json</strong>. Ejecuta el flujo <em>Actualizar Dashboard Microsoft 365</em> en la pestaña Actions de GitHub.
+        ⚠️ Ejecuta una vez el workflow en GitHub Actions para generar las nuevas tablas SQL en <strong>data/m365_data.json</strong>.
     </div>
 
-    <div id="finopsBanner" class="finops-banner"></div>
+    <!-- SELECTOR IDÉNTICO A "CAMBIAR CUENTA DE FACTURACIÓN" DE LA CONSOLA -->
+    <div class="account-switcher">
+        <div class="switcher-label">
+            <i class="fa-solid fa-building-columns" style="color:#0078d4;"></i>
+            Vista de cuenta de facturación:
+        </div>
+        <div id="accountTabs" class="switcher-tabs"></div>
+    </div>
 
-    <!-- TARJETAS KPI DE DIRECTORIO Y LICENCIAS -->
-    <section class="kpi-grid">
+    <!-- KPIs DE FACTURACIÓN REALES (SIN VALORES TEÓRICOS INVENTADOS) -->
+    <section class="kpi-grid-4">
         <div class="kpi blue">
-            <i class="fa-solid fa-users kpi-icon"></i>
-            <div class="kpi-title">Total Usuarios</div>
-            <div id="totalUsers" class="kpi-value">...</div>
-            <div class="kpi-subtitle">Cuentas miembro en Entra ID</div>
+            <div class="kpi-title">Facturas Emitidas (Últimos 12 meses)</div>
+            <div id="kpiTotalInvoices" class="kpi-value">...</div>
+            <div id="kpiPendingBalance" class="kpi-subtitle">Importe pendiente: $0.00 USD</div>
         </div>
         <div class="kpi green">
-            <i class="fa-solid fa-money-bill-wave kpi-icon"></i>
-            <div class="kpi-title">Costo Real Asignado</div>
-            <div id="totalCost" class="kpi-value green-text">...</div>
-            <div id="totalCostSubtitle" class="kpi-subtitle">Suscripciones activas en usuarios</div>
+            <div class="kpi-title">Último Pago Registrado</div>
+            <div id="kpiLastPayment" class="kpi-value green-text">...</div>
+            <div id="kpiLastPaymentSub" class="kpi-subtitle">Consultando fecha de pago...</div>
         </div>
-        <div class="kpi green">
-            <i class="fa-solid fa-circle-check kpi-icon"></i>
-            <div class="kpi-title">Cuentas Activas</div>
-            <div id="activeUsers" class="kpi-value">...</div>
-            <div class="kpi-subtitle">Inicio de sesión habilitado</div>
-        </div>
-        <div class="kpi red">
-            <i class="fa-solid fa-ban kpi-icon"></i>
-            <div class="kpi-title">Cuentas Bloqueadas</div>
-            <div id="blockedUsers" class="kpi-value">...</div>
-            <div id="blockedSubtitle" class="kpi-subtitle">Inicio de sesión bloqueado</div>
+        <div class="kpi purple">
+            <div class="kpi-title">Total Facturado en el Mes Actual</div>
+            <div id="kpiMonthPaid" class="kpi-value blue-text">...</div>
+            <div id="kpiMonthPaidSub" class="kpi-subtitle">Facturas del mes en curso</div>
         </div>
         <div class="kpi yellow">
-            <i class="fa-solid fa-key kpi-icon"></i>
-            <div class="kpi-title">Sin Caducidad Clave</div>
-            <div id="passNeverExpires" class="kpi-value">...</div>
-            <div class="kpi-subtitle">Política sin expiración activa</div>
+            <div class="kpi-title">Siguiente Fecha de Corte</div>
+            <div id="kpiNextCutDate" class="kpi-value">...</div>
+            <div id="kpiNextCutSub" class="kpi-subtitle">Próxima renovación programada</div>
         </div>
     </section>
 
-    <!-- GRÁFICAS PRINCIPALES -->
-    <section class="charts-grid">
+    <!-- IZQUIERDA: HISTORIAL DE PAGOS | DERECHA: PRÓXIMAS FECHAS DE CORTE -->
+    <section class="split-grid">
         <div class="card">
             <div class="card-header">
-                <h2 class="card-title">Estado de las cuentas</h2>
-                <div class="card-description">Distribución de usuarios habilitados vs. bloqueados</div>
+                <div>
+                    <h2 class="card-title">Facturas y Fechas de Pago (Últimos 12 Meses)</h2>
+                    <div class="card-description">Importes reales y fechas exactas de pago tal como figuran en tu consola Microsoft 365</div>
+                </div>
             </div>
-            <div class="chart-container"><canvas id="statusChart"></canvas></div>
+            <div class="table-scroll">
+                <table class="console-table">
+                    <thead>
+                        <tr>
+                            <th>Id. de factura</th>
+                            <th>Fecha factura</th>
+                            <th>Perfil de facturación</th>
+                            <th>Importe total</th>
+                            <th>Estado / Fecha de pago</th>
+                        </tr>
+                    </thead>
+                    <tbody id="paymentsTableBody"></tbody>
+                </table>
+            </div>
         </div>
+
         <div class="card">
             <div class="card-header">
-                <h2 class="card-title">Licencias asignadas</h2>
-                <div class="card-description">Usuarios activos por producto en Microsoft 365</div>
+                <div>
+                    <h2 class="card-title">Siguientes Fechas de Corte</h2>
+                    <div class="card-description">Próximos cobros programados según tus suscripciones y ciclos activos</div>
+                </div>
             </div>
-            <div class="chart-container"><canvas id="licenseChart"></canvas></div>
-        </div>
-        <div class="card">
-            <div class="card-header">
-                <h2 class="card-title">Costo por Producto (USD)</h2>
-                <div class="card-description">Tarifa mensual unitaria oficial de cada licencia de pago</div>
+            <div class="table-scroll">
+                <table class="console-table">
+                    <thead>
+                        <tr>
+                            <th>Próximo corte</th>
+                            <th>Suscripción / Perfil</th>
+                            <th>Frecuencia</th>
+                            <th>Monto estimado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="nextCutsTableBody"></tbody>
+                </table>
             </div>
-            <div class="chart-container"><canvas id="costChart"></canvas></div>
+
+            <div class="chart-box-sm">
+                <canvas id="monthlyPaymentsChart"></canvas>
+            </div>
         </div>
     </section>
 
-    <!-- CONTROL DE FACTURACIÓN MES A MES Y PROYECCIÓN DE PRÓXIMOS PAGOS -->
-    <section class="card cost-section">
+    <!-- RESUMEN TÉCNICO DE USUARIOS Y LICENCIAS EN CONSOLA -->
+    <section class="kpi-grid-4">
+        <div class="kpi blue">
+            <div class="kpi-title">Total Usuarios Entra ID</div>
+            <div id="kpiTotalUsers" class="kpi-value">...</div>
+            <div class="kpi-subtitle">Cuentas miembro internas</div>
+        </div>
+        <div class="kpi green">
+            <div class="kpi-title">Cuentas Activas</div>
+            <div id="kpiActiveUsers" class="kpi-value">...</div>
+            <div class="kpi-subtitle">Inicio de sesión habilitado</div>
+        </div>
+        <div class="kpi yellow">
+            <div class="kpi-title">Cuentas Bloqueadas</div>
+            <div id="kpiBlockedUsers" class="kpi-value">...</div>
+            <div class="kpi-subtitle">Acceso restringido</div>
+        </div>
+        <div class="kpi purple">
+            <div class="kpi-title">Licencias de Pago (Uso / Total)</div>
+            <div id="kpiTotalLicenses" class="kpi-value">...</div>
+            <div class="kpi-subtitle">Asignadas frente a compradas</div>
+        </div>
+    </section>
+
+    <!-- TABLA DE LICENCIAS EN CONSOLA -->
+    <section class="card">
         <div class="card-header">
-            <h2 class="card-title">Control de Facturación Mensual (2 Cuentas MCA) y Proyección de Pagos</h2>
-            <div class="card-description">Conciliación exacta con los importes netos de tu consola de Microsoft Azure y estimación de los próximos meses</div>
-        </div>
-
-        <!-- 4 INDICADORES EJECUTIVOS DEL MES -->
-        <div class="billing-kpi-grid">
-            <div class="cost-box blue">
-                <div id="curMonthLabel" class="cost-label">Cobrado en el Mes Actual</div>
-                <div id="curMonthBilledValue" class="cost-value blue-value">...</div>
-                <div id="curMonthAccountPills" class="account-split-pills"></div>
-                <div id="curMonthBilledDesc" class="cost-description">Suma neta de facturas emitidas en el mes actual (coincide con tu consola Azure).</div>
-            </div>
-
-            <div class="cost-box yellow">
-                <div id="pendingMonthLabel" class="cost-label">Por Facturar Resto del Mes</div>
-                <div id="pendingMonthValue" class="cost-value yellow-value">...</div>
-                <div id="pendingMonthDesc" class="cost-description">Suscripciones cuyo día de corte mensual aún no ha llegado en este mes.</div>
-            </div>
-
-            <div class="cost-box green">
-                <div class="cost-label">Mensualidad Estimada Próximos Meses</div>
-                <div id="nextMonthsRecurringValue" class="cost-value green-value">...</div>
-                <div id="nextMonthsRecurringDesc" class="cost-description">Gasto mensual recurrente proyectado manteniendo el cupo actual de licencias.</div>
-            </div>
-
-            <div class="cost-box gray">
-                <div class="cost-label">Saldo por Pagar en Consola</div>
-                <div id="unpaidBalanceValue" class="cost-value">...</div>
-                <div id="unpaidBalanceDesc" class="cost-description">Estado actual de pago en tus dos cuentas de facturación MCA.</div>
+            <div>
+                <h2 class="card-title">Inventario de Licencias en Consola</h2>
+                <div class="card-description">Cantidades exactas reportadas por Microsoft Graph API</div>
             </div>
         </div>
-
-        <!-- DOS COLUMNAS: HISTORIAL MES A MES (IZQUIERDA) | PROYECCIÓN PRÓXIMOS MESES (DERECHA) -->
-        <div class="billing-split-grid">
-            <!-- IZQUIERDA: HISTORIAL MES A MES -->
-            <div class="subpanel">
-                <div class="subpanel-header">
-                    <div>
-                        <div class="subpanel-title">
-                            <i class="fa-solid fa-clock-rotate-left" style="color:#0078d4;"></i>
-                            Historial de Cobros Mes a Mes (Consola Microsoft)
-                        </div>
-                        <div class="subpanel-sub">Importes netos facturados por mes calendario en Cuenta MCA #1 y Cuenta MCA #2</div>
-                    </div>
-                </div>
-                <div class="subpanel-body">
-                    <div class="history-chart-box">
-                        <canvas id="monthlyHistoryChart"></canvas>
-                    </div>
-                    <div class="table-scroll">
-                        <table class="clean-table">
-                            <thead>
-                                <tr>
-                                    <th>Mes</th>
-                                    <th>Cuenta MCA #1</th>
-                                    <th>Cuenta MCA #2</th>
-                                    <th>Facturas</th>
-                                    <th>Total Cobrado Mes</th>
-                                </tr>
-                            </thead>
-                            <tbody id="monthlyHistoryBody"></tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <!-- DERECHA: PROYECCIÓN PRÓXIMOS MESES Y CALENDARIO DE CORTES -->
-            <div class="subpanel">
-                <div class="subpanel-header">
-                    <div>
-                        <div class="subpanel-title">
-                            <i class="fa-solid fa-calendar-check" style="color:#15803d;"></i>
-                            Proyección de Pagos · Próximos Meses
-                        </div>
-                        <div class="subpanel-sub">Cuánto se estima pagar mes a mes y en qué días del mes factura Microsoft</div>
-                    </div>
-                </div>
-                <div class="subpanel-body">
-                    <div class="section-mini-title">
-                        <i class="fa-solid fa-arrow-trend-up" style="color:#15803d;"></i>
-                        Presupuesto Mensual Proyectado (Próximos 4 Meses)
-                    </div>
-                    <div class="table-scroll">
-                        <table class="clean-table">
-                            <thead>
-                                <tr>
-                                    <th>Mes Proyectado</th>
-                                    <th>Cuenta MCA #1 (Est.)</th>
-                                    <th>Cuenta MCA #2 (Est.)</th>
-                                    <th>Total Estimado</th>
-                                </tr>
-                            </thead>
-                            <tbody id="projectionTableBody"></tbody>
-                        </table>
-                    </div>
-
-                    <div class="section-mini-title" style="margin-top:18px;">
-                        <i class="fa-regular fa-calendar-days" style="color:#0078d4;"></i>
-                        Calendario de Cortes dentro de Cada Mes (Por qué llegan varias facturas)
-                    </div>
-                    <div class="table-scroll">
-                        <table class="clean-table">
-                            <thead>
-                                <tr>
-                                    <th>Día Aprox.</th>
-                                    <th>Cuenta</th>
-                                    <th>Cargo Mensual Est.</th>
-                                    <th>Estado en Mes Actual</th>
-                                </tr>
-                            </thead>
-                            <tbody id="billingCyclesBody"></tbody>
-                        </table>
-                    </div>
-
-                    <div class="cycle-note">
-                        <strong>Nota sobre la proyección:</strong> Microsoft genera una factura separada en cada fecha de aniversario de compra (~días 6, 11, 15 y 29). Los montos proyectados asumen que se conserva el cupo actual contratado sin compras ni retiros adicionales.
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- DETALLE DE FACTURAS INDIVIDUALES EMITIDAS -->
-        <div class="invoices-subcard">
-            <div class="invoices-subheader">
-                <span>
-                    <i class="fa-solid fa-file-invoice-dollar" style="color:#0078d4; margin-right:6px;"></i>
-                    Registro Detallado de Facturas Individuales Emitidas por Microsoft
-                </span>
-                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <span id="invoicesSourceTag" style="font-size:11.5px; font-weight:600; color:#64748b;"></span>
-                    <select id="invoiceMonthFilter" class="month-select">
-                        <option value="ALL">Todos los meses registrados</option>
-                    </select>
-                </div>
-            </div>
-            <div class="table-scroll">
-                <table class="clean-table">
-                    <thead>
-                        <tr>
-                            <th>Mes</th>
-                            <th>Cuenta MCA</th>
-                            <th>Perfil en Consola</th>
-                            <th>N.° Factura</th>
-                            <th>Fecha Emisión</th>
-                            <th>Estado</th>
-                            <th>Cargos Base</th>
-                            <th>Créditos / Reembolsos</th>
-                            <th>Total Neto Cobrado</th>
-                        </tr>
-                    </thead>
-                    <tbody id="invoicesDetailBody"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div id="billingApiNotice" class="api-notice"></div>
-    </section>
-
-    <!-- SUSCRIPCIONES CONTRATADAS Y GASTO POR DEPARTAMENTO (INTACTO) -->
-    <section class="two-col-tables">
-        <div class="card">
-            <div class="card-header">
-                <h2 class="card-title">Suscripciones Contratadas en el Tenant</h2>
-                <div class="card-description">Cupos comprados, asignados, disponibles y proyección mensual en USD</div>
-            </div>
-            <div class="table-scroll">
-                <table class="clean-table">
-                    <thead>
-                        <tr>
-                            <th>Producto</th>
-                            <th>Compradas</th>
-                            <th>Asignadas</th>
-                            <th>Disponibles</th>
-                            <th>Unitario</th>
-                            <th>Costo Asignado</th>
-                            <th>Costo Contratado</th>
-                        </tr>
-                    </thead>
-                    <tbody id="licenseSummaryBody"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-header">
-                <h2 class="card-title">Gasto Mensual por Departamento</h2>
-                <div class="card-description">Distribución según el atributo Departamento en Entra ID</div>
-            </div>
-            <div class="table-scroll">
-                <table class="clean-table">
-                    <thead>
-                        <tr>
-                            <th>Departamento / Área</th>
-                            <th>Usuarios</th>
-                            <th>Costo Mensual</th>
-                        </tr>
-                    </thead>
-                    <tbody id="deptSummaryBody"></tbody>
-                </table>
-            </div>
+        <div class="table-scroll">
+            <table class="console-table">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Tipo</th>
+                        <th>Compradas</th>
+                        <th>Asignadas</th>
+                        <th>Disponibles</th>
+                    </tr>
+                </thead>
+                <tbody id="licensesTableBody"></tbody>
+            </table>
         </div>
     </section>
 
-    <!-- DIRECTORIO DE USUARIOS (INTACTO) -->
-    <section class="card users-section">
+    <!-- DIRECTORIO DE USUARIOS -->
+    <section class="card">
         <div class="card-header">
-            <h2 class="card-title">Directorio de Usuarios y Costo Individual</h2>
-            <div class="card-description">Listado actualizado automáticamente desde Microsoft Entra ID</div>
+            <div>
+                <h2 class="card-title">Usuarios Activos en Microsoft Entra ID</h2>
+                <div class="card-description">Consultado y agrupado mediante SQL</div>
+            </div>
         </div>
 
         <div class="table-toolbar">
             <div class="filter-pills">
                 <button class="pill-btn active" data-filter="all">Todos</button>
-                <button class="pill-btn" data-filter="paid">Con costo mensual</button>
-                <button class="pill-btn" data-filter="free">Gratis / Sin licencia</button>
+                <button class="pill-btn" data-filter="paid">Con licencia de pago</button>
+                <button class="pill-btn" data-filter="free">Solo gratis / Sin licencia</button>
                 <button class="pill-btn" data-filter="blocked">Bloqueados</button>
             </div>
-
-            <div class="toolbar-right">
-                <div class="user-count">Mostrando: <strong id="userCount">0</strong> usuarios</div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-size:12px; color:#64748b;">Mostrando <strong id="userCount">0</strong></span>
                 <div class="search-box">
                     <i class="fa-solid fa-search"></i>
-                    <input type="text" id="userSearch" placeholder="Buscar nombre, correo, área o licencia...">
+                    <input type="text" id="userSearch" placeholder="Buscar usuario, correo o licencia...">
                 </div>
             </div>
         </div>
 
-        <div class="table-wrapper">
-            <table class="users-table">
+        <div class="users-scroll">
+            <table class="console-table">
                 <thead>
                     <tr>
                         <th>Usuario / Cargo</th>
@@ -768,7 +201,6 @@
                         <th>Departamento</th>
                         <th>Licencias Asignadas</th>
                         <th>Estado</th>
-                        <th>Costo Mensual</th>
                     </tr>
                 </thead>
                 <tbody id="usersTableBody"></tbody>
@@ -776,727 +208,9 @@
         </div>
     </section>
 
-    <footer>Portal Automatizado Microsoft 365 · Entra ID & Azure Billing API · SERVIALCO SAS</footer>
+    <footer>Portal Microsoft 365 · Extracción API + Motor SQLite · SERVIALCO SAS</footer>
 </div>
 
-<script>
-    const SHORT_NAME_FALLBACK = {
-        "Aplicaciones de Microsoft 365 para negocios": "M365 Apps",
-        "Planner y Project Plan 3": "Planner / Project",
-        "Microsoft Teams Essentials": "Teams Essentials",
-        "Visio Plan 2": "Visio Plan 2",
-        "VISIOCLIENT": "Visio Plan 2",
-        "Microsoft Power Automate Free": "Power Automate Free",
-        "Microsoft Fabric (Gratis)": "Fabric Gratis",
-        "Power BI (Gratis)": "Power BI Gratis"
-    };
-
-    const MESES_ES = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
-
-    let statusChartInst = null;
-    let licenseChartInst = null;
-    let costChartInst = null;
-    let monthlyHistoryChartInst = null;
-
-    let allUsersCache = [];
-    let allInvoicesCache = [];
-    let activeFilterMode = "all";
-
-    function formatMoney(val, currency = "USD") {
-        const num = Number(val || 0);
-        const sign = num < 0 ? "-" : "";
-        return sign + "$" + Math.abs(num).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + currency;
-    }
-
-    function formatMesClave(ym) {
-        if (!ym || !ym.includes("-")) return ym || "—";
-        const [y, m] = ym.split("-");
-        const idx = parseInt(m, 10) - 1;
-        return `${MESES_ES[idx] || m} ${y}`;
-    }
-
-    function addMonthsYm(ym, delta) {
-        const [y, m] = ym.split("-").map(Number);
-        const tot = y * 12 + (m - 1) + delta;
-        const ny = Math.floor(tot / 12);
-        const nm = (tot % 12) + 1;
-        return `${ny}-${String(nm).padStart(2, "0")}`;
-    }
-
-    function escapeHtml(str) {
-        return String(str || "")
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#039;");
-    }
-
-    function getInvoiceBadgeClass(rawStatus) {
-        if (rawStatus === "Paid") return "inv-status paid";
-        if (rawStatus === "Due") return "inv-status due";
-        if (rawStatus === "PastDue") return "inv-status past";
-        return "inv-status fallback";
-    }
-
-    function buildDepartmentsFallback(usuarios) {
-        const map = {};
-        usuarios.forEach(u => {
-            const dep = (u.departamento || "").trim() || "Sin departamento asignado";
-            if (!map[dep]) map[dep] = { usuarios: 0, costo_mensual_usd: 0 };
-            map[dep].usuarios += 1;
-            map[dep].costo_mensual_usd += Number(u.costo_mensual_usd || 0);
-        });
-        return Object.keys(map)
-            .map(dep => ({
-                departamento: dep,
-                usuarios: map[dep].usuarios,
-                costo_mensual_usd: Number(map[dep].costo_mensual_usd.toFixed(2))
-            }))
-            .sort((a, b) => b.costo_mensual_usd - a.costo_mensual_usd || b.usuarios - a.usuarios);
-    }
-
-    // Construye historial y proyección automáticamente si el JSON todavía tiene el formato anterior
-    function normalizarAnaliticaFacturacion(aud, costoContratado) {
-        const facturasRaw = Array.isArray(aud.facturas_detalle) ? aud.facturas_detalle : [];
-        const facturas = facturasRaw.map(f => {
-            const fecha = (f.fecha_factura || "").slice(0, 10);
-            const ym = f.mes_clave || (fecha.length >= 7 ? fecha.slice(0, 7) : "");
-            const cNum = f.cuenta_num || ((f.cuenta_etiqueta || "").includes("#2") ? 2 : 1);
-            const sub = Number(f.subtotal_usd || 0);
-            const tax = Number(f.impuestos_usd || 0);
-            const tot = Number(f.total_usd ?? sub);
-            const aj = typeof f.ajuste_credito_usd === "number"
-                ? f.ajuste_credito_usd
-                : Number((tot - (sub + tax)).toFixed(2));
-            return {
-                ...f,
-                cuenta_num: cNum,
-                mes_clave: ym,
-                mes_etiqueta: f.mes_etiqueta || formatMesClave(ym),
-                dia_corte: f.dia_corte || (fecha.length >= 10 ? parseInt(fecha.slice(8, 10), 10) : 1),
-                subtotal_usd: sub,
-                impuestos_usd: tax,
-                total_usd: tot,
-                ajuste_credito_usd: Math.abs(aj) < 0.02 ? 0 : aj
-            };
-        }).sort((a, b) => (b.fecha_factura || "").localeCompare(a.fecha_factura || ""));
-
-        if (aud.mes_actual && Array.isArray(aud.historial_mensual) && Array.isArray(aud.proyeccion_proximos_meses)) {
-            return {
-                mes_actual: aud.mes_actual,
-                historial_mensual: aud.historial_mensual,
-                calendario_ciclos: aud.calendario_ciclos || [],
-                proyeccion_proximos_meses: aud.proyeccion_proximos_meses,
-                facturas_detalle: facturas
-            };
-        }
-
-        // Fallback en cliente si aún no ha corrido el nuevo sync_m365.py
-        const hoyYm = facturas[0]?.mes_clave || new Date().toISOString().slice(0, 7);
-        const mesesSet = Array.from(new Set([...facturas.map(f => f.mes_clave).filter(Boolean), hoyYm])).sort();
-
-        const historial = mesesSet.map(ym => {
-            const fm = facturas.filter(f => f.mes_clave === ym);
-            const c1 = Number(fm.filter(f => f.cuenta_num === 1).reduce((s, f) => s + f.total_usd, 0).toFixed(2));
-            const c2 = Number(fm.filter(f => f.cuenta_num === 2).reduce((s, f) => s + f.total_usd, 0).toFixed(2));
-            return {
-                mes_clave: ym,
-                mes_etiqueta: formatMesClave(ym),
-                es_mes_actual: ym === hoyYm,
-                cuenta_1_usd: c1,
-                cuenta_2_usd: c2,
-                total_cobrado_usd: Number((c1 + c2).toFixed(2)),
-                cantidad_facturas: fm.length
-            };
-        });
-
-        const ciclosSinAjuste = facturas.filter(f => Math.abs(f.ajuste_credito_usd) < 0.05);
-        const sumaSinAjuste = ciclosSinAjuste.reduce((s, f) => s + f.total_usd, 0);
-        const rem = Math.max(Number((costoContratado - sumaSinAjuste).toFixed(2)), 0);
-
-        const ciclos = facturas.map(f => {
-            const tuvoAj = Math.abs(f.ajuste_credito_usd) >= 0.05;
-            const rec = tuvoAj && rem > 0 ? rem : f.total_usd;
-            const ya = f.mes_clave === hoyYm;
-            return {
-                cuenta_num: f.cuenta_num,
-                cuenta_etiqueta: f.cuenta_etiqueta,
-                perfil_facturacion: f.perfil_facturacion,
-                dia_habitual: f.dia_corte,
-                ultima_factura_id: f.id_factura,
-                ultima_fecha: f.fecha_factura,
-                ultimo_cobro_neto_usd: f.total_usd,
-                tuvo_ajuste_reciente: tuvoAj,
-                ajuste_reciente_usd: f.ajuste_credito_usd,
-                monto_recurrente_usd: rec,
-                ya_facturado_este_mes: ya,
-                estado_ciclo_mes: ya ? "Facturado este mes" : `Pendiente (~día ${f.dia_corte})`
-            };
-        }).sort((a, b) => a.dia_habitual - b.dia_habitual);
-
-        const actualObj = historial.find(h => h.mes_clave === hoyYm) || {
-            mes_clave: hoyYm, mes_etiqueta: formatMesClave(hoyYm), cuenta_1_usd: 0, cuenta_2_usd: 0, total_cobrado_usd: 0, cantidad_facturas: 0
-        };
-        const pend = ciclos.filter(c => !c.ya_facturado_este_mes);
-        const pendUsd = Number(pend.reduce((s, c) => s + c.monto_recurrente_usd, 0).toFixed(2));
-
-        const recC1 = Number(ciclos.filter(c => c.cuenta_num === 1).reduce((s, c) => s + c.monto_recurrente_usd, 0).toFixed(2));
-        const recC2 = Number(Math.max(costoContratado - recC1, 0).toFixed(2));
-
-        const proy = [1, 2, 3, 4].map(step => {
-            const ymF = addMonthsYm(hoyYm, step);
-            return {
-                mes_clave: ymF,
-                mes_etiqueta: formatMesClave(ymF),
-                cuenta_1_estimado_usd: recC1,
-                cuenta_2_estimado_usd: recC2,
-                total_estimado_usd: Number((recC1 + recC2).toFixed(2))
-            };
-        });
-
-        return {
-            mes_actual: {
-                mes_clave: hoyYm,
-                mes_etiqueta: actualObj.mes_etiqueta,
-                cuenta_1_cobrado_usd: actualObj.cuenta_1_usd,
-                cuenta_2_cobrado_usd: actualObj.cuenta_2_usd,
-                total_cobrado_usd: actualObj.total_cobrado_usd,
-                facturas_emitidas_mes: actualObj.cantidad_facturas,
-                cortes_pendientes_mes: pend.length,
-                pendiente_facturar_mes_usd: pendUsd,
-                cierre_estimado_mes_usd: Number((actualObj.total_cobrado_usd + pendUsd).toFixed(2)),
-                saldo_pendiente_pago_usd: 0
-            },
-            historial_mensual: historial,
-            calendario_ciclos: ciclos,
-            proyeccion_proximos_meses: proy,
-            facturas_detalle: facturas
-        };
-    }
-
-    function renderInvoicesTable() {
-        const selectedYm = document.getElementById("invoiceMonthFilter").value;
-        const filtradas = selectedYm === "ALL"
-            ? allInvoicesCache
-            : allInvoicesCache.filter(f => f.mes_clave === selectedYm);
-
-        const invBody = document.getElementById("invoicesDetailBody");
-        if (!filtradas.length) {
-            invBody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:#64748b; padding:18px;">No hay facturas registradas para el periodo seleccionado.</td></tr>`;
-            return;
-        }
-
-        let sumBase = 0, sumCred = 0, sumNeto = 0;
-        let html = "";
-
-        filtradas.forEach(inv => {
-            const mon = inv.moneda || "USD";
-            const base = Number(inv.subtotal_usd || 0);
-            const cred = Number(inv.ajuste_credito_usd || 0);
-            const neto = Number(inv.total_usd || 0);
-
-            sumBase += base;
-            sumCred += cred;
-            sumNeto += neto;
-
-            const credHtml = Math.abs(cred) >= 0.02
-                ? `<span class="credit-text">${formatMoney(cred, mon)}</span>`
-                : `<span style="color:#94a3b8;">—</span>`;
-
-            html += `
-                <tr>
-                    <td><strong>${escapeHtml(inv.mes_etiqueta || inv.mes_clave)}</strong></td>
-                    <td class="license-name">${escapeHtml(inv.cuenta_etiqueta)}</td>
-                    <td>${escapeHtml(inv.perfil_facturacion)}</td>
-                    <td><code>${escapeHtml(inv.id_factura)}</code></td>
-                    <td>${escapeHtml(inv.fecha_factura || "—")}</td>
-                    <td><span class="${getInvoiceBadgeClass(inv.estado_raw)}">${escapeHtml(inv.estado)}</span></td>
-                    <td>${formatMoney(base, mon)}</td>
-                    <td>${credHtml}</td>
-                    <td class="amount">${formatMoney(neto, mon)}</td>
-                </tr>
-            `;
-        });
-
-        html += `
-            <tr style="background:#f8fafc; font-weight:700;">
-                <td colspan="6">SUBTOTAL VISTA (${filtradas.length} FACTURA${filtradas.length > 1 ? "S" : ""})</td>
-                <td>${formatMoney(sumBase)}</td>
-                <td>${Math.abs(sumCred) >= 0.02 ? formatMoney(sumCred) : "$0.00 USD"}</td>
-                <td class="amount">${formatMoney(sumNeto)}</td>
-            </tr>
-        `;
-        invBody.innerHTML = html;
-    }
-
-    function renderUsersTable() {
-        const search = document.getElementById("userSearch").value.toLowerCase().trim();
-        const tbody = document.getElementById("usersTableBody");
-
-        const filtrados = allUsersCache.filter(u => {
-            if (activeFilterMode === "paid" && u.costo_mensual_usd <= 0) return false;
-            if (activeFilterMode === "free" && u.costo_mensual_usd > 0) return false;
-            if (activeFilterMode === "blocked" && u.activo) return false;
-
-            if (!search) return true;
-            const licNames = (u.licencias || []).map(l => l.nombre).join(" ");
-            const haystack = `${u.nombre} ${u.correo} ${u.departamento || ""} ${u.cargo || ""} ${licNames}`.toLowerCase();
-            return haystack.includes(search);
-        });
-
-        let html = "";
-        filtrados.forEach(u => {
-            const statusBadge = u.activo
-                ? '<span class="status active"><i class="fa-solid fa-circle"></i> Activo</span>'
-                : '<span class="status blocked"><i class="fa-solid fa-ban"></i> Bloqueado</span>';
-
-            let licHtml = "";
-            if (!u.licencias || u.licencias.length === 0) {
-                licHtml = '<span class="license-tag lic-none">Sin licencia asignada</span>';
-            } else {
-                u.licencias.forEach(lic => {
-                    const cls = Number(lic.precio_usd) === 0 ? "license-tag lic-free" : "license-tag";
-                    licHtml += `<span class="${cls}">${escapeHtml(lic.nombre)}</span>`;
-                });
-            }
-
-            const costoStr = u.costo_mensual_usd > 0
-                ? formatMoney(u.costo_mensual_usd)
-                : '<span style="color:#64748b; font-weight:500;">$0.00 USD</span>';
-
-            const cargoHtml = u.cargo ? `<div class="user-sub">${escapeHtml(u.cargo)}</div>` : "";
-            const deptoStr = u.departamento || "Sin departamento asignado";
-
-            html += `
-                <tr>
-                    <td>
-                        <div class="user-name">${escapeHtml(u.nombre)}</div>
-                        ${cargoHtml}
-                    </td>
-                    <td class="username">${escapeHtml(u.correo)}</td>
-                    <td>${escapeHtml(deptoStr)}</td>
-                    <td>${licHtml}</td>
-                    <td>${statusBadge}</td>
-                    <td class="cost-user">${costoStr}</td>
-                </tr>
-            `;
-        });
-
-        tbody.innerHTML = html || `<tr><td colspan="6" style="text-align:center; color:#64748b; padding:22px;">No hay usuarios que coincidan con la búsqueda.</td></tr>`;
-        document.getElementById("userCount").textContent = filtrados.length;
-    }
-
-    function renderDashboard(data) {
-        const kpis = data.kpis || {};
-        const licencias = data.licencias || [];
-        const usuarios = data.usuarios || [];
-        const aud = data.auditoria_facturacion || {};
-        const fac = aud.factura || {};
-        const costoContratado = Number(kpis.costo_licencias_compradas_usd || kpis.costo_real_asignado_usd || 0);
-
-        // 1. Sello de sincronización
-        const badge = document.getElementById("syncBadge");
-        const stamp = data.ultima_actualizacion_col || data.ultima_actualizacion_utc || "Sincronizado";
-        badge.className = "sync-badge";
-        badge.innerHTML = `<i class="fa-solid fa-cloud-check"></i> Sincronizado: ${escapeHtml(stamp)}`;
-
-        // 2. Banner FinOps
-        const bloqueadosConPago = typeof kpis.bloqueados_con_licencia_pago === "number"
-            ? kpis.bloqueados_con_licencia_pago
-            : usuarios.filter(u => !u.activo && Number(u.costo_mensual_usd) > 0).length;
-
-        const costoBloqueados = typeof kpis.costo_bloqueados_usd === "number"
-            ? kpis.costo_bloqueados_usd
-            : usuarios.filter(u => !u.activo).reduce((acc, u) => acc + Number(u.costo_mensual_usd || 0), 0);
-
-        const finopsBanner = document.getElementById("finopsBanner");
-        if (costoBloqueados > 0) {
-            finopsBanner.className = "finops-banner warning";
-            finopsBanner.innerHTML = `
-                <div>
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    <strong>Alerta de ahorro:</strong> Hay <strong>${bloqueadosConPago}</strong> cuenta(s) bloqueada(s) con licencias de pago activas (${formatMoney(costoBloqueados)}/mes).
-                </div>
-            `;
-        } else {
-            finopsBanner.className = "finops-banner clean";
-            finopsBanner.innerHTML = `
-                <div>
-                    <i class="fa-solid fa-circle-check"></i>
-                    <strong>Optimización verificada:</strong> Ninguna cuenta bloqueada consume licencias de pago actualmente.
-                </div>
-            `;
-        }
-
-        // 3. KPIs principales
-        document.getElementById("totalUsers").textContent = kpis.total_usuarios ?? 0;
-        document.getElementById("activeUsers").textContent = kpis.cuentas_activas ?? 0;
-        document.getElementById("blockedUsers").textContent = kpis.cuentas_bloqueadas ?? 0;
-        document.getElementById("passNeverExpires").textContent = kpis.pass_nunca_expira ?? 0;
-        document.getElementById("totalCost").textContent = formatMoney(kpis.costo_real_asignado_usd);
-
-        if (typeof kpis.costo_licencias_compradas_usd === "number") {
-            document.getElementById("totalCostSubtitle").textContent =
-                `Contratado total en consola: ${formatMoney(kpis.costo_licencias_compradas_usd)}`;
-        }
-
-        // 4. Gráficas superiores
-        if (statusChartInst) statusChartInst.destroy();
-        statusChartInst = new Chart(document.getElementById("statusChart"), {
-            type: "doughnut",
-            data: {
-                labels: ["Activas", "Bloqueadas"],
-                datasets: [{
-                    data: [kpis.cuentas_activas || 0, kpis.cuentas_bloqueadas || 0],
-                    backgroundColor: ["#16a34a", "#dc2626"],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: "68%",
-                plugins: { legend: { position: "bottom", labels: { usePointStyle: true, padding: 18 } } }
-            }
-        });
-
-        const licenciasConUso = [...licencias]
-            .filter(l => l.asignadas > 0)
-            .sort((a, b) => b.asignadas - a.asignadas);
-
-        if (licenseChartInst) licenseChartInst.destroy();
-        licenseChartInst = new Chart(document.getElementById("licenseChart"), {
-            type: "bar",
-            data: {
-                labels: licenciasConUso.map(l => l.nombre_corto || SHORT_NAME_FALLBACK[l.nombre] || l.nombre),
-                datasets: [{
-                    label: "Asignadas",
-                    data: licenciasConUso.map(l => l.asignadas),
-                    backgroundColor: "#0078d4",
-                    borderRadius: 4,
-                    barThickness: 20
-                }]
-            },
-            options: {
-                indexAxis: "y",
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            title: items => licenciasConUso[items[0].dataIndex].nombre,
-                            label: item => {
-                                const obj = licenciasConUso[item.dataIndex];
-                                return ` Asignadas: ${obj.asignadas} de ${obj.compradas} compradas`;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: { beginAtZero: true, grid: { color: "#eef2f6" } },
-                    y: { grid: { display: false }, ticks: { font: { size: 11.5, weight: "600" } } }
-                }
-            }
-        });
-
-        const licenciasPago = [...licencias]
-            .filter(l => Number(l.precio_unitario_usd) > 0)
-            .sort((a, b) => b.precio_unitario_usd - a.precio_unitario_usd);
-
-        if (costChartInst) costChartInst.destroy();
-        costChartInst = new Chart(document.getElementById("costChart"), {
-            type: "bar",
-            data: {
-                labels: licenciasPago.map(l => l.nombre_corto || SHORT_NAME_FALLBACK[l.nombre] || l.nombre),
-                datasets: [{
-                    data: licenciasPago.map(l => l.precio_unitario_usd),
-                    backgroundColor: "#15803d",
-                    borderRadius: 4,
-                    barThickness: 30
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: { callbacks: { label: c => ` ${formatMoney(c.raw)} / usuario` } }
-                },
-                scales: {
-                    y: { beginAtZero: true, grid: { color: "#eef2f6" } },
-                    x: { grid: { display: false }, ticks: { font: { size: 11 } } }
-                }
-            }
-        });
-
-        // 5. SECCIÓN DE FACTURACIÓN MES A MES Y PROYECCIÓN
-        const billing = normalizarAnaliticaFacturacion(aud, costoContratado);
-        const mesAct = billing.mes_actual;
-
-        document.getElementById("curMonthLabel").textContent = `Cobrado en ${mesAct.mes_etiqueta} (Consola)`;
-        document.getElementById("curMonthBilledValue").textContent = formatMoney(mesAct.total_cobrado_usd);
-        document.getElementById("curMonthAccountPills").innerHTML = `
-            <span class="acc-pill c1">Cuenta #1: ${formatMoney(mesAct.cuenta_1_cobrado_usd)}</span>
-            <span class="acc-pill c2">Cuenta #2: ${formatMoney(mesAct.cuenta_2_cobrado_usd)}</span>
-        `;
-        document.getElementById("curMonthBilledDesc").textContent =
-            `${mesAct.facturas_emitidas_mes} factura(s) emitida(s) en lo corrido de ${mesAct.mes_etiqueta}.`;
-
-        document.getElementById("pendingMonthLabel").textContent = `Por Facturar Resto de ${mesAct.mes_etiqueta}`;
-        document.getElementById("pendingMonthValue").textContent = formatMoney(mesAct.pendiente_facturar_mes_usd);
-        document.getElementById("pendingMonthDesc").textContent = mesAct.cortes_pendientes_mes > 0
-            ? `${mesAct.cortes_pendientes_mes} corte pendiente en ${mesAct.mes_etiqueta} · Cierre estimado del mes: ${formatMoney(mesAct.cierre_estimado_mes_usd)}.`
-            : `Todos los ciclos previstos de ${mesAct.mes_etiqueta} ya fueron emitidos.`;
-
-        document.getElementById("nextMonthsRecurringValue").textContent = `${formatMoney(costoContratado)} / mes`;
-        const totalLicPago = licenciasPago.reduce((s, l) => s + l.compradas, 0);
-        document.getElementById("nextMonthsRecurringDesc").textContent =
-            `Proyección mensual estándar para las ${totalLicPago} licencias de pago contratadas.`;
-
-        const saldoPorPagar = Number(mesAct.saldo_pendiente_pago_usd || 0);
-        document.getElementById("unpaidBalanceValue").textContent = formatMoney(saldoPorPagar);
-        document.getElementById("unpaidBalanceDesc").textContent = saldoPorPagar > 0
-            ? "Existen facturas emitidas pendientes de pago en Microsoft 365."
-            : "Al día · Todas las facturas emitidas figuran pagadas ($0.00 pendiente).";
-
-        // 5A. Gráfica apilada y tabla de Historial Mensual (Izquierda)
-        const hist = billing.historial_mensual;
-        if (monthlyHistoryChartInst) monthlyHistoryChartInst.destroy();
-        monthlyHistoryChartInst = new Chart(document.getElementById("monthlyHistoryChart"), {
-            type: "bar",
-            data: {
-                labels: hist.map(h => h.es_mes_actual ? `${h.mes_etiqueta} (Actual)` : h.mes_etiqueta),
-                datasets: [
-                    {
-                        label: "Cuenta MCA #1",
-                        data: hist.map(h => h.cuenta_1_usd),
-                        backgroundColor: "#0078d4",
-                        borderRadius: 3,
-                        barThickness: 26
-                    },
-                    {
-                        label: "Cuenta MCA #2",
-                        data: hist.map(h => h.cuenta_2_usd),
-                        backgroundColor: "#7c3aed",
-                        borderRadius: 3,
-                        barThickness: 26
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: "top", labels: { usePointStyle: true, boxWidth: 8, font: { size: 11.5 } } },
-                    tooltip: {
-                        callbacks: {
-                            label: ctx => ` ${ctx.dataset.label}: ${formatMoney(ctx.raw)}`,
-                            footer: items => {
-                                const idx = items[0].dataIndex;
-                                return `Total Mes: ${formatMoney(hist[idx].total_cobrado_usd)}`;
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    x: { stacked: true, grid: { display: false }, ticks: { font: { size: 11 } } },
-                    y: { stacked: true, beginAtZero: true, grid: { color: "#eef2f6" } }
-                }
-            }
-        });
-
-        const histReversed = [...hist].reverse();
-        document.getElementById("monthlyHistoryBody").innerHTML = histReversed.map(h => `
-            <tr style="${h.es_mes_actual ? "background:#f0f9ff;" : ""}">
-                <td class="license-name">
-                    ${escapeHtml(h.mes_etiqueta)}
-                    ${h.es_mes_actual ? '<span class="badge-avail warn" style="margin-left:5px;">En curso</span>' : ""}
-                </td>
-                <td>${formatMoney(h.cuenta_1_usd)}</td>
-                <td>${formatMoney(h.cuenta_2_usd)}</td>
-                <td>${h.cantidad_facturas}</td>
-                <td class="amount-blue">${formatMoney(h.total_cobrado_usd)}</td>
-            </tr>
-        `).join("");
-
-        // 5B. Proyección de próximos meses y Calendario de Cortes (Derecha)
-        document.getElementById("projectionTableBody").innerHTML = billing.proyeccion_proximos_meses.map(p => `
-            <tr>
-                <td class="license-name">${escapeHtml(p.mes_etiqueta)}</td>
-                <td>${formatMoney(p.cuenta_1_estimado_usd)}</td>
-                <td>${formatMoney(p.cuenta_2_estimado_usd)}</td>
-                <td class="amount">${formatMoney(p.total_estimado_usd)}</td>
-            </tr>
-        `).join("");
-
-        document.getElementById("billingCyclesBody").innerHTML = billing.calendario_ciclos.map(c => {
-            const badgeCiclo = c.ya_facturado_este_mes
-                ? `<span class="badge-avail ok">Facturado (${formatMoney(c.ultimo_cobro_neto_usd)})</span>`
-                : `<span class="badge-avail warn">${escapeHtml(c.estado_ciclo_mes)}</span>`;
-
-            const notaAjuste = c.tuvo_ajuste_reciente
-                ? `<div class="user-sub">Última factura incluyó reembolso (${formatMoney(c.ajuste_reciente_usd)})</div>`
-                : "";
-
-            return `
-                <tr>
-                    <td class="license-name">~Día ${String(c.dia_habitual).padStart(2, "0")}</td>
-                    <td>
-                        <div>${escapeHtml(c.cuenta_etiqueta)}</div>
-                        <div class="user-sub">${escapeHtml(c.perfil_facturacion)}</div>
-                    </td>
-                    <td>
-                        <div class="amount">${formatMoney(c.monto_recurrente_usd)}/mes</div>
-                        ${notaAjuste}
-                    </td>
-                    <td>${badgeCiclo}</td>
-                </tr>
-            `;
-        }).join("");
-
-        // 5C. Selector de meses y tabla detallada de facturas individuales
-        allInvoicesCache = billing.facturas_detalle;
-        const selectMes = document.getElementById("invoiceMonthFilter");
-        const mesesDisponibles = Array.from(new Set(allInvoicesCache.map(f => f.mes_clave).filter(Boolean))).sort().reverse();
-        selectMes.innerHTML = `<option value="ALL">Todos los meses (${allInvoicesCache.length} facturas)</option>` +
-            mesesDisponibles.map(ym => `<option value="${escapeHtml(ym)}">${escapeHtml(formatMesClave(ym))}</option>`).join("");
-
-        document.getElementById("invoicesSourceTag").textContent = fac.origen === "azure_billing_api"
-            ? "Fuente: Microsoft Azure Billing API en vivo"
-            : "Fuente: Configuración local de respaldo";
-
-        renderInvoicesTable();
-
-        const avisos = Array.isArray(aud.avisos_api) ? aud.avisos_api : [];
-        const noticeBox = document.getElementById("billingApiNotice");
-        if (avisos.length > 0) {
-            noticeBox.style.display = "block";
-            noticeBox.innerHTML = `<strong><i class="fa-solid fa-key"></i> Estado de conexión MCA:</strong><br>` +
-                avisos.map(a => `• ${escapeHtml(a)}`).join("<br>");
-        } else {
-            noticeBox.style.display = "none";
-        }
-
-        // 6. Tabla de Suscripciones Contratadas
-        const licBody = document.getElementById("licenseSummaryBody");
-        let sumComp = 0, sumAsig = 0, sumDisp = 0, sumCostoAsig = 0, sumCostoComp = 0;
-        let licRows = "";
-
-        licenciasPago.forEach(l => {
-            sumComp += l.compradas;
-            sumAsig += l.asignadas;
-            sumDisp += l.disponibles;
-            sumCostoAsig += l.costo_asignado_usd;
-            sumCostoComp += l.costo_comprado_usd;
-
-            const badgeDisp = l.disponibles > 0
-                ? `<span class="badge-avail warn">${l.disponibles} libres</span>`
-                : `<span class="badge-avail ok">0</span>`;
-
-            licRows += `
-                <tr>
-                    <td class="license-name">${escapeHtml(l.nombre)}</td>
-                    <td>${l.compradas}</td>
-                    <td>${l.asignadas}</td>
-                    <td>${badgeDisp}</td>
-                    <td>${formatMoney(l.precio_unitario_usd)}</td>
-                    <td class="amount">${formatMoney(l.costo_asignado_usd)}</td>
-                    <td class="amount">${formatMoney(l.costo_comprado_usd)}</td>
-                </tr>
-            `;
-        });
-
-        licRows += `
-            <tr style="background:#f8fafc; font-weight:700;">
-                <td>TOTAL SUSCRIPCIONES DE PAGO</td>
-                <td>${sumComp}</td>
-                <td>${sumAsig}</td>
-                <td>${sumDisp}</td>
-                <td>—</td>
-                <td class="amount">${formatMoney(sumCostoAsig)}</td>
-                <td class="amount">${formatMoney(sumCostoComp)}</td>
-            </tr>
-        `;
-        licBody.innerHTML = licRows;
-
-        // 7. Tabla de Gasto por Departamento
-        const deptos = Array.isArray(data.departamentos) && data.departamentos.length > 0
-            ? data.departamentos
-            : buildDepartmentsFallback(usuarios);
-
-        document.getElementById("deptSummaryBody").innerHTML = deptos.map(d => `
-            <tr>
-                <td class="license-name">${escapeHtml(d.departamento)}</td>
-                <td>${d.usuarios}</td>
-                <td class="amount">${formatMoney(d.costo_mensual_usd)}</td>
-            </tr>
-        `).join("");
-
-        // 8. Directorio de Usuarios
-        allUsersCache = [...usuarios].sort((a, b) => {
-            if (b.costo_mensual_usd !== a.costo_mensual_usd) return b.costo_mensual_usd - a.costo_mensual_usd;
-            return (a.nombre || "").localeCompare(b.nombre || "");
-        });
-
-        renderUsersTable();
-    }
-
-    document.getElementById("invoiceMonthFilter").addEventListener("change", renderInvoicesTable);
-
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-        if (!allUsersCache.length) return;
-        const headers = ["Nombre", "Correo_UPN", "Departamento", "Cargo", "Estado", "Licencias", "Costo_Mensual_USD"];
-        const lines = [headers.join(",")];
-
-        allUsersCache.forEach(u => {
-            const lics = (u.licencias || []).map(l => l.nombre).join(" + ") || "Sin licencia";
-            const row = [
-                u.nombre || "",
-                u.correo || "",
-                u.departamento || "Sin departamento",
-                u.cargo || "",
-                u.activo ? "Activo" : "Bloqueado",
-                lics,
-                Number(u.costo_mensual_usd || 0).toFixed(2)
-            ].map(val => `"${String(val).replace(/"/g, '""')}"`);
-            lines.push(row.join(","));
-        });
-
-        const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = `Reporte_M365_SERVIALCO_${new Date().toISOString().slice(0, 10)}.csv`;
-        link.click();
-        URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("userSearch").addEventListener("input", renderUsersTable);
-
-    document.querySelectorAll(".pill-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
-            btn.classList.add("active");
-            activeFilterMode = btn.dataset.filter;
-            renderUsersTable();
-        });
-    });
-
-    async function cargarDesdeApiJson() {
-        try {
-            const resp = await fetch(`./data/m365_data.json?t=${Date.now()}`, { cache: "no-store" });
-            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-            const data = await resp.json();
-            renderDashboard(data);
-        } catch (err) {
-            console.error("Error leyendo data/m365_data.json:", err);
-            document.getElementById("errorMessage").style.display = "block";
-        }
-    }
-
-    document.addEventListener("DOMContentLoaded", cargarDesdeApiJson);
-</script>
+<script src="assets/js/microsoft.js"></script>
 </body>
 </html>
