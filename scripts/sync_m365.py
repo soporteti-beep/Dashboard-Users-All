@@ -8,34 +8,26 @@ CLIENT_ID = os.environ["M365_CLIENT_ID"]
 CLIENT_SECRET = os.environ["M365_CLIENT_SECRET"]
 
 TZ_COLOMBIA = timezone(timedelta(hours=-5))
-MESES_CORTOS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
-MESES_LARGOS = [
-    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+
+MESES_ES = [
+    "Ene", "Feb", "Mar", "Abr", "May", "Jun",
+    "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"
 ]
 
 
-def etiqueta_mes_corto(ym: str) -> str:
+def formatear_mes_es(ym: str) -> str:
     try:
-        y, m = ym.split("-")
-        return f"{MESES_CORTOS[int(m) - 1]} {y}"
+        anio, mes = ym.split("-")
+        return f"{MESES_ES[int(mes) - 1]} {anio}"
     except Exception:
         return ym
 
 
-def etiqueta_mes_largo(ym: str) -> str:
-    try:
-        y, m = ym.split("-")
-        return f"{MESES_LARGOS[int(m) - 1]} {y}"
-    except Exception:
-        return ym
-
-
-def sumar_meses(anio: int, mes: int, delta: int) -> tuple:
+def sumar_meses(anio: int, mes: int, delta: int) -> str:
     total = (anio * 12 + (mes - 1)) + delta
     nuevo_anio = total // 12
     nuevo_mes = (total % 12) + 1
-    return nuevo_anio, nuevo_mes
+    return f"{nuevo_anio:04d}-{nuevo_mes:02d}"
 
 
 def limpiar_billing_id(raw_id: str) -> str:
@@ -95,53 +87,58 @@ def traducir_estado_factura(status: str) -> str:
     return mapa.get(status, status or "Emitida")
 
 
-def obtener_facturas_cuenta_mca(billing_id: str, headers: dict, inicio, hoy) -> list:
-    url_con_fechas = (
-        f"https://management.azure.com/providers/Microsoft.Billing/"
-        f"billingAccounts/{billing_id}/invoices"
-        f"?api-version=2024-04-01&periodStartDate={inicio}&periodEndDate={hoy}"
-    )
-    resp = requests.get(url_con_fechas, headers=headers, timeout=30)
-    if resp.status_code == 400:
-        url_sin_fechas = (
+def descargar_facturas_cuenta_mca(billing_id: str, headers: dict, hoy_date) -> list:
+    """Consulta los últimos ~6 meses en dos ventanas de 95 días para evitar límites de rango."""
+    ventanas = [
+        (hoy_date - timedelta(days=95), hoy_date),
+        (hoy_date - timedelta(days=190), hoy_date - timedelta(days=95)),
+    ]
+    por_nombre = {}
+
+    for inicio, fin in ventanas:
+        url = (
             f"https://management.azure.com/providers/Microsoft.Billing/"
-            f"billingAccounts/{billing_id}/invoices?api-version=2024-04-01"
+            f"billingAccounts/{billing_id}/invoices"
+            f"?api-version=2024-04-01&periodStartDate={inicio}&periodEndDate={fin}"
         )
-        resp = requests.get(url_sin_fechas, headers=headers, timeout=30)
+        resp = requests.get(url, headers=headers, timeout=30)
+        if resp.status_code == 400 and not por_nombre:
+            url_fallback = (
+                f"https://management.azure.com/providers/Microsoft.Billing/"
+                f"billingAccounts/{billing_id}/invoices?api-version=2024-04-01"
+            )
+            resp = requests.get(url_fallback, headers=headers, timeout=30)
+            if resp.status_code in (401, 403):
+                resp.raise_for_status()
+            resp.raise_for_status()
+            for item in resp.json().get("value", []):
+                por_nombre[item.get("name")] = item
+            break
 
-    if resp.status_code in (401, 403):
-        raise PermissionError(
-            f"Permiso denegado ({resp.status_code}). Asigna el rol 'Lector de cuenta de facturación' en Azure Portal -> IAM."
-        )
+        if resp.status_code in (401, 403):
+            raise PermissionError(
+                f"Permiso denegado ({resp.status_code}). Verifica el rol 'Lector de cuenta de facturación' en IAM."
+            )
 
-    resp.raise_for_status()
-    primera = resp.json()
-    items = list(primera.get("value", []))
-    next_url = primera.get("nextLink")
-    paginas = 1
+        resp.raise_for_status()
+        for item in resp.json().get("value", []):
+            por_nombre[item.get("name")] = item
 
-    while next_url and paginas < 5:
-        r_next = requests.get(next_url, headers=headers, timeout=30)
-        r_next.raise_for_status()
-        d_next = r_next.json()
-        items.extend(d_next.get("value", []))
-        next_url = d_next.get("nextLink")
-        paginas += 1
-
-    return items
+    return list(por_nombre.values())
 
 
-def consultar_facturas_e_historial(config: dict, ahora_col: datetime) -> tuple:
+def construir_analitica_facturacion(
+    config: dict,
+    costo_comprado_total: float,
+    ahora_col: datetime,
+) -> dict:
     cuentas_ids = obtener_lista_cuentas_facturacion()
-    fallbacks = config.get("facturas_manuales_fallback", [])
+    mes_actual_clave = ahora_col.strftime("%Y-%m")
+    anio_act = ahora_col.year
+    mes_act = ahora_col.month
 
-    facturas_detalle = []
+    todas_facturas = []
     avisos_api = []
-    nombres_cuentas = {}
-
-    hoy_utc = datetime.now(timezone.utc).date()
-    inicio_365 = hoy_utc - timedelta(days=360)
-    fecha_corte_minima = str(hoy_utc - timedelta(days=370))
 
     if cuentas_ids:
         try:
@@ -152,192 +149,222 @@ def consultar_facturas_e_historial(config: dict, ahora_col: datetime) -> tuple:
 
         if arm_token:
             headers = {"Authorization": f"Bearer {arm_token}"}
+            hoy_utc = datetime.now(timezone.utc).date()
 
             for idx, billing_id in enumerate(cuentas_ids, start=1):
                 etiqueta_cuenta = f"Cuenta MCA #{idx}"
-                nombres_cuentas[idx] = etiqueta_cuenta
                 try:
-                    items = obtener_facturas_cuenta_mca(billing_id, headers, inicio_365, hoy_utc)
-                    vistos = set()
-
-                    for inv in items:
-                        inv_id = inv.get("name", "S/N")
-                        if inv_id in vistos:
-                            continue
-
-                        props = inv.get("properties", {})
-                        if props.get("status") == "Void" or props.get("invoiceType") == "CreditNote":
-                            continue
-
-                        fecha_factura = (props.get("invoiceDate") or "")[:10]
-                        if fecha_factura and fecha_factura < fecha_corte_minima:
-                            continue
-
-                        vistos.add(inv_id)
-
-                        sub_obj = props.get("subTotal") or props.get("billedAmount") or props.get("totalAmount") or {}
-                        tax_obj = props.get("taxAmount") or {}
-                        tot_obj = props.get("totalAmount") or props.get("billedAmount") or sub_obj
-
-                        subtotal_val = round(float(sub_obj.get("value", 0.0)), 2)
-                        impuestos_val = round(float(tax_obj.get("value", 0.0)), 2)
-                        total_val = round(float(tot_obj.get("value", subtotal_val)), 2)
-                        ajuste_val = round(total_val - (subtotal_val + impuestos_val), 2)
-                        moneda = tot_obj.get("currency") or sub_obj.get("currency") or "USD"
-
-                        perfil_nombre = props.get("billingProfileDisplayName") or "SERVIALCO SAS"
-                        mes_ym = fecha_factura[:7] if len(fecha_factura) >= 7 else ahora_col.strftime("%Y-%m")
-
-                        facturas_detalle.append({
-                            "cuenta_indice": idx,
-                            "cuenta_etiqueta": etiqueta_cuenta,
-                            "perfil_facturacion": perfil_nombre,
-                            "id_factura": inv_id,
-                            "mes_ym": mes_ym,
-                            "mes_etiqueta": etiqueta_mes_corto(mes_ym),
-                            "fecha_factura": fecha_factura,
-                            "fecha_vencimiento": (props.get("dueDate") or "")[:10],
-                            "subtotal_usd": subtotal_val,
-                            "impuestos_usd": impuestos_val,
-                            "ajuste_reembolso_usd": ajuste_val,
-                            "total_usd": total_val,
-                            "moneda": moneda,
-                            "estado_raw": props.get("status", "Issued"),
-                            "estado": traducir_estado_factura(props.get("status", "")),
-                            "origen": "azure_billing_api",
-                        })
-
+                    items = descargar_facturas_cuenta_mca(billing_id, headers, hoy_utc)
                 except Exception as exc:
                     msg = f"{etiqueta_cuenta}: {exc}"
                     print(f"[Aviso Facturación] {msg}")
                     avisos_api.append(msg)
+                    continue
 
-    # Ordenar facturas de la más reciente a la más antigua
-    if facturas_detalle:
-        facturas_detalle.sort(key=lambda x: (x["fecha_factura"], x["id_factura"]), reverse=True)
+                for inv in items:
+                    props = inv.get("properties", {})
+                    if props.get("status") == "Void" or props.get("invoiceType") == "CreditNote":
+                        continue
 
-        # Construir línea de tiempo continua de los últimos 6 meses (incluyendo el mes actual)
-        meses_ventana = []
-        for delta in range(-5, 1):
-            y_m, m_m = sumar_meses(ahora_col.year, ahora_col.month, delta)
-            meses_ventana.append(f"{y_m:04d}-{m_m:02d}")
+                    fecha_str = (props.get("invoiceDate") or "")[:10]
+                    if len(fecha_str) < 7:
+                        continue
 
-        historial_mensual = []
-        for ym in meses_ventana:
-            facs_mes = [f for f in facturas_detalle if f["mes_ym"] == ym]
-            c1 = round(sum(f["total_usd"] for f in facs_mes if f["cuenta_indice"] == 1), 2)
-            c2 = round(sum(f["total_usd"] for f in facs_mes if f["cuenta_indice"] == 2), 2)
-            otras = round(sum(f["total_usd"] for f in facs_mes if f["cuenta_indice"] not in (1, 2)), 2)
-            neto_mes = round(c1 + c2 + otras, 2)
-            bruto_mes = round(sum(f["subtotal_usd"] for f in facs_mes), 2)
-            ajuste_mes = round(sum(f["ajuste_reembolso_usd"] for f in facs_mes), 2)
+                    mes_clave = fecha_str[:7]
+                    try:
+                        dia_corte = int(fecha_str[8:10])
+                    except Exception:
+                        dia_corte = 1
 
-            historial_mensual.append({
-                "mes_ym": ym,
-                "mes_etiqueta": etiqueta_mes_corto(ym),
-                "mes_largo": etiqueta_mes_largo(ym),
-                "es_mes_actual": (ym == meses_ventana[-1]),
-                "cuenta_1_usd": c1,
-                "cuenta_2_usd": c2,
-                "total_neto_usd": neto_mes,
-                "subtotal_bruto_usd": bruto_mes,
-                "ajustes_reembolsos_usd": ajuste_mes,
-                "cantidad_facturas": len(facs_mes),
-            })
+                    sub_obj = props.get("subTotal") or props.get("billedAmount") or props.get("totalAmount") or {}
+                    tax_obj = props.get("taxAmount") or {}
+                    tot_obj = props.get("totalAmount") or props.get("billedAmount") or sub_obj
 
-        mes_actual_obj = historial_mensual[-1]
-        mes_anterior_obj = historial_mensual[-2]
+                    subtotal_bruto = round(float(sub_obj.get("value", 0.0)), 2)
+                    impuestos_val = round(float(tax_obj.get("value", 0.0)), 2)
+                    total_neto = round(float(tot_obj.get("value", subtotal_bruto)), 2)
+                    ajuste_credito = round(total_neto - (subtotal_bruto + impuestos_val), 2)
+                    if abs(ajuste_credito) < 0.02:
+                        ajuste_credito = 0.0
 
-        # Si el día es 1-4 del mes y aún no hay facturas emitidas en el mes en curso, usar mes actual en 0 pero informar claramente
-        resumen = {
-            "origen": "azure_billing_api",
-            "mes_actual_ym": mes_actual_obj["mes_ym"],
-            "etiqueta": mes_actual_obj["mes_largo"],
-            "monto_usd": mes_actual_obj["total_neto_usd"],
-            "cuenta_1_mes_actual_usd": mes_actual_obj["cuenta_1_usd"],
-            "cuenta_2_mes_actual_usd": mes_actual_obj["cuenta_2_usd"],
-            "ajustes_mes_actual_usd": mes_actual_obj["ajustes_reembolsos_usd"],
-            "cantidad_facturas_mes_actual": mes_actual_obj["cantidad_facturas"],
-            "mes_anterior_etiqueta": mes_anterior_obj["mes_largo"],
-            "mes_anterior_monto_usd": mes_anterior_obj["total_neto_usd"],
-            "cantidad_facturas_historial": len(facturas_detalle),
-            "estado": "Sincronizado con Azure Billing",
-        }
-        return resumen, historial_mensual, facturas_detalle, avisos_api
+                    moneda = tot_obj.get("currency") or sub_obj.get("currency") or "USD"
+                    perfil_id = props.get("billingProfileId") or f"perfil_{idx}"
+                    perfil_nombre = props.get("billingProfileDisplayName") or "SERVIALCO SAS"
+                    status_raw = props.get("status", "Issued")
 
-    # Respaldo si no hay conexión a Azure Billing API
-    ym_actual = ahora_col.strftime("%Y-%m")
-    monto_fb = round(sum(float(fb.get("monto_facturado_usd", 0.0)) for fb in fallbacks), 2) or 432.60
-    detalle_fb = [{
-        "cuenta_indice": 1,
-        "cuenta_etiqueta": "Cuenta Respaldo",
-        "perfil_facturacion": "Configuración local",
-        "id_factura": "Corte Manual",
-        "mes_ym": ym_actual,
-        "mes_etiqueta": etiqueta_mes_corto(ym_actual),
-        "fecha_factura": "—",
-        "fecha_vencimiento": "—",
-        "subtotal_usd": monto_fb,
-        "impuestos_usd": 0.0,
-        "ajuste_reembolso_usd": 0.0,
-        "total_usd": monto_fb,
-        "moneda": "USD",
-        "estado_raw": "Fallback",
-        "estado": "Respaldo manual",
-        "origen": "fallback_config",
-    }]
-    historial_fb = [{
-        "mes_ym": ym_actual,
-        "mes_etiqueta": etiqueta_mes_corto(ym_actual),
-        "mes_largo": etiqueta_mes_largo(ym_actual),
-        "es_mes_actual": True,
-        "cuenta_1_usd": monto_fb,
-        "cuenta_2_usd": 0.0,
-        "total_neto_usd": monto_fb,
-        "subtotal_bruto_usd": monto_fb,
-        "ajustes_reembolsos_usd": 0.0,
-        "cantidad_facturas": 1,
-    }]
-    resumen_fb = {
-        "origen": "fallback_config",
-        "mes_actual_ym": ym_actual,
-        "etiqueta": etiqueta_mes_largo(ym_actual),
-        "monto_usd": monto_fb,
-        "cuenta_1_mes_actual_usd": monto_fb,
-        "cuenta_2_mes_actual_usd": 0.0,
-        "ajustes_mes_actual_usd": 0.0,
-        "cantidad_facturas_mes_actual": 1,
-        "mes_anterior_etiqueta": "Mes anterior",
-        "mes_anterior_monto_usd": 0.0,
-        "cantidad_facturas_historial": 1,
-        "estado": "Respaldo local",
-    }
-    return resumen_fb, historial_fb, detalle_fb, avisos_api
+                    todas_facturas.append({
+                        "cuenta_num": idx,
+                        "cuenta_etiqueta": etiqueta_cuenta,
+                        "perfil_id": perfil_id,
+                        "perfil_facturacion": perfil_nombre,
+                        "id_factura": inv.get("name", "S/N"),
+                        "fecha_factura": fecha_str,
+                        "mes_clave": mes_clave,
+                        "mes_etiqueta": formatear_mes_es(mes_clave),
+                        "dia_corte": dia_corte,
+                        "fecha_vencimiento": (props.get("dueDate") or "")[:10],
+                        "subtotal_usd": subtotal_bruto,
+                        "ajuste_credito_usd": ajuste_credito,
+                        "impuestos_usd": impuestos_val,
+                        "total_usd": total_neto,
+                        "moneda": moneda,
+                        "estado_raw": status_raw,
+                        "estado": traducir_estado_factura(status_raw),
+                        "origen": "azure_billing_api",
+                    })
 
+    # Ordenar historial detallado desde la factura más reciente hasta la más antigua
+    todas_facturas.sort(key=lambda x: (x["fecha_factura"], x["id_factura"]), reverse=True)
 
-def construir_proyeccion_proximos_meses(ahora_col: datetime, licencias_detalle: list, costo_comprado_total: float) -> dict:
-    licencias_pago = [l for l in licencias_detalle if l["precio_unitario_usd"] > 0 and l["compradas"] > 0]
-    total_unidades_pago = sum(l["compradas"] for l in licencias_pago)
+    # 1. Construir historial mes a mes (últimos 6 meses calendario)
+    ultimos_6_meses = [sumar_meses(anio_act, mes_act, -i) for i in range(5, -1, -1)]
+    historial_mensual = []
 
-    meses_futuros = []
-    for offset in range(1, 7):
-        y_f, m_f = sumar_meses(ahora_col.year, ahora_col.month, offset)
-        ym_f = f"{y_f:04d}-{m_f:02d}"
-        meses_futuros.append({
-            "mes_ym": ym_f,
-            "mes_etiqueta": etiqueta_mes_corto(ym_f),
-            "mes_largo": etiqueta_mes_largo(ym_f),
-            "ventana_cobro": f"Corte mensual MCA ({MESES_CORTOS[m_f - 1]} {y_f})",
-            "licencias_contratadas": total_unidades_pago,
-            "pago_estimado_usd": costo_comprado_total,
+    for ym in ultimos_6_meses:
+        facs_mes = [f for f in todas_facturas if f["mes_clave"] == ym]
+        c1 = round(sum(f["total_usd"] for f in facs_mes if f["cuenta_num"] == 1), 2)
+        c2 = round(sum(f["total_usd"] for f in facs_mes if f["cuenta_num"] == 2), 2)
+        tot_mes = round(c1 + c2, 2)
+        historial_mensual.append({
+            "mes_clave": ym,
+            "mes_etiqueta": formatear_mes_es(ym),
+            "es_mes_actual": ym == mes_actual_clave,
+            "cuenta_1_usd": c1,
+            "cuenta_2_usd": c2,
+            "total_cobrado_usd": tot_mes,
+            "cantidad_facturas": len(facs_mes),
         })
 
+    # Quitar meses iniciales vacíos anteriores a la primera factura registrada (conservando mínimo 2 meses)
+    while len(historial_mensual) > 2 and historial_mensual[0]["cantidad_facturas"] == 0:
+        historial_mensual.pop(0)
+
+    # 2. Identificar ciclos recurrentes activos (últimos 70 días) y cortes pendientes del mes actual
+    limite_activo = (ahora_col.date() - timedelta(days=70)).strftime("%Y-%m-%d")
+    ultimas_por_perfil = {}
+    for f in todas_facturas:
+        clave_p = f"{f['cuenta_num']}::{f['perfil_id']}"
+        if clave_p not in ultimas_por_perfil:
+            ultimas_por_perfil[clave_p] = f
+
+    ciclos_activos = [
+        f for f in ultimas_por_perfil.values()
+        if f["fecha_factura"] >= limite_activo
+    ]
+
+    # Calcular monto recurrente normal de cada ciclo
+    ciclos_sin_ajuste = [c for c in ciclos_activos if abs(c["ajuste_credito_usd"]) < 0.05]
+    ciclos_con_ajuste = [c for c in ciclos_activos if abs(c["ajuste_credito_usd"]) >= 0.05]
+    suma_sin_ajuste = round(sum(c["total_usd"] for c in ciclos_sin_ajuste), 2)
+    remanente_recurrente = max(round(costo_comprado_total - suma_sin_ajuste, 2), 0.0)
+
+    calendario_ciclos = []
+    for c in ciclos_activos:
+        tuvo_ajuste = abs(c["ajuste_credito_usd"]) >= 0.05
+        if not tuvo_ajuste:
+            recurrente_est = c["total_usd"]
+        elif len(ciclos_con_ajuste) == 1 and remanente_recurrente > 0:
+            recurrente_est = remanente_recurrente
+        else:
+            recurrente_est = c["total_usd"]
+
+        ya_emitido = c["mes_clave"] == mes_actual_clave
+        calendario_ciclos.append({
+            "cuenta_num": c["cuenta_num"],
+            "cuenta_etiqueta": c["cuenta_etiqueta"],
+            "perfil_facturacion": c["perfil_facturacion"],
+            "dia_habitual": c["dia_corte"],
+            "ultima_factura_id": c["id_factura"],
+            "ultima_fecha": c["fecha_factura"],
+            "ultimo_cobro_neto_usd": c["total_usd"],
+            "tuvo_ajuste_reciente": tuvo_ajuste,
+            "ajuste_reciente_usd": c["ajuste_credito_usd"],
+            "monto_recurrente_usd": round(recurrente_est, 2),
+            "ya_facturado_este_mes": ya_emitido,
+            "estado_ciclo_mes": "Facturado este mes" if ya_emitido else f"Pendiente (~día {c['dia_corte']})",
+        })
+
+    calendario_ciclos.sort(key=lambda x: (x["dia_habitual"], x["cuenta_num"]))
+
+    # 3. Métricas exactas del mes en curso (conciliadas con la consola)
+    mes_actual_obj = next(
+        (m for m in historial_mensual if m["mes_clave"] == mes_actual_clave),
+        {
+            "mes_clave": mes_actual_clave,
+            "mes_etiqueta": formatear_mes_es(mes_actual_clave),
+            "cuenta_1_usd": 0.0,
+            "cuenta_2_usd": 0.0,
+            "total_cobrado_usd": 0.0,
+            "cantidad_facturas": 0,
+        },
+    )
+
+    pendientes_mes = [c for c in calendario_ciclos if not c["ya_facturado_este_mes"]]
+    monto_pendiente_emitir_mes = round(sum(c["monto_recurrente_usd"] for c in pendientes_mes), 2)
+    cierre_estimado_mes = round(mes_actual_obj["total_cobrado_usd"] + monto_pendiente_emitir_mes, 2)
+
+    facturas_impagas = [
+        f for f in todas_facturas
+        if f["estado_raw"] in ("Due", "PastDue")
+    ]
+    saldo_por_pagar_consola = round(sum(f["total_usd"] for f in facturas_impagas), 2)
+
+    # 4. Proyección estimada para los próximos 4 meses
+    rec_c1 = round(sum(c["monto_recurrente_usd"] for c in calendario_ciclos if c["cuenta_num"] == 1), 2)
+    rec_c2 = round(sum(c["monto_recurrente_usd"] for c in calendario_ciclos if c["cuenta_num"] == 2), 2)
+    suma_rec_ciclos = round(rec_c1 + rec_c2, 2)
+
+    # Si existe alguna diferencia menor o no hay ciclos aún, alinear al total contratado en consola
+    if suma_rec_ciclos == 0 and costo_comprado_total > 0:
+        rec_c1 = costo_comprado_total
+        rec_c2 = 0.0
+    elif abs(costo_comprado_total - suma_rec_ciclos) >= 0.05 and costo_comprado_total > 0:
+        diferencia_rec = round(costo_comprado_total - suma_rec_ciclos, 2)
+        if rec_c2 > 0:
+            rec_c2 = round(max(rec_c2 + diferencia_rec, 0.0), 2)
+        else:
+            rec_c1 = round(max(rec_c1 + diferencia_rec, 0.0), 2)
+
+    proyeccion_proximos_meses = []
+    for step in range(1, 5):
+        ym_fut = sumar_meses(anio_act, mes_act, step)
+        proyeccion_proximos_meses.append({
+            "mes_clave": ym_fut,
+            "mes_etiqueta": formatear_mes_es(ym_fut),
+            "cuenta_1_estimado_usd": rec_c1,
+            "cuenta_2_estimado_usd": rec_c2,
+            "total_estimado_usd": round(rec_c1 + rec_c2, 2),
+        })
+
+    origen_final = "azure_billing_api" if todas_facturas else "fallback_config"
+    resumen_compatibilidad = {
+        "origen": origen_final,
+        "etiqueta": f"Cobrado en {mes_actual_obj['mes_etiqueta']}",
+        "monto_usd": mes_actual_obj["total_cobrado_usd"],
+        "total_con_impuestos_usd": mes_actual_obj["total_cobrado_usd"],
+        "cantidad_facturas": mes_actual_obj["cantidad_facturas"],
+        "estado": "Sincronizado con Azure Billing" if todas_facturas else "Sin facturas leídas por API",
+    }
+
     return {
-        "cuota_mensual_estimada_usd": costo_comprado_total,
-        "proyeccion_semestral_usd": round(costo_comprado_total * 6, 2),
-        "proyeccion_anual_usd": round(costo_comprado_total * 12, 2),
-        "total_licencias_pago": total_unidades_pago,
-        "meses": meses_futuros,
+        "factura": resumen_compatibilidad,
+        "mes_actual": {
+            "mes_clave": mes_actual_clave,
+            "mes_etiqueta": mes_actual_obj["mes_etiqueta"],
+            "cuenta_1_cobrado_usd": mes_actual_obj["cuenta_1_usd"],
+            "cuenta_2_cobrado_usd": mes_actual_obj["cuenta_2_usd"],
+            "total_cobrado_usd": mes_actual_obj["total_cobrado_usd"],
+            "facturas_emitidas_mes": mes_actual_obj["cantidad_facturas"],
+            "cortes_pendientes_mes": len(pendientes_mes),
+            "pendiente_facturar_mes_usd": monto_pendiente_emitir_mes,
+            "cierre_estimado_mes_usd": cierre_estimado_mes,
+            "saldo_pendiente_pago_usd": saldo_por_pagar_consola,
+        },
+        "historial_mensual": historial_mensual,
+        "calendario_ciclos": calendario_ciclos,
+        "proyeccion_proximos_meses": proyeccion_proximos_meses,
+        "facturas_detalle": todas_facturas,
+        "avisos_api": avisos_api,
     }
 
 
@@ -508,18 +535,22 @@ def main():
     ]
     departamentos_lista.sort(key=lambda x: (x["costo_mensual_usd"], x["usuarios"]), reverse=True)
 
-    # 4. Historial mensual real + Proyección próximos 6 meses
+    # 4. Analítica mensual de facturación (historial 6 meses + proyección 4 meses)
     ahora_utc = datetime.now(timezone.utc)
     ahora_col = ahora_utc.astimezone(TZ_COLOMBIA)
 
-    resumen_factura, historial_mensual, facturas_detalle, avisos_facturacion = (
-        consultar_facturas_e_historial(config, ahora_col)
-    )
-    proyeccion_futura = construir_proyeccion_proximos_meses(
-        ahora_col, licencias_detalle, costo_comprado_total
+    bloque_facturacion = construir_analitica_facturacion(
+        config=config,
+        costo_comprado_total=costo_comprado_total,
+        ahora_col=ahora_col,
     )
 
-    diferencia_mes_actual = round(costo_comprado_total - resumen_factura["monto_usd"], 2)
+    cobrado_mes_actual = bloque_facturacion["mes_actual"]["total_cobrado_usd"]
+    diferencia_ciclos = round(costo_asignado_total - cobrado_mes_actual, 2)
+
+    bloque_facturacion["valor_nomina_digital_usd"] = costo_asignado_total
+    bloque_facturacion["valor_comprometido_licencias_usd"] = costo_comprado_total
+    bloque_facturacion["diferencia_ciclos_usd"] = diferencia_ciclos
 
     salida = {
         "ultima_actualizacion_utc": ahora_utc.strftime("%Y-%m-%d %H:%M:%S UTC"),
@@ -536,16 +567,7 @@ def main():
         },
         "licencias": licencias_detalle,
         "departamentos": departamentos_lista,
-        "auditoria_facturacion": {
-            "factura": resumen_factura,
-            "historial_mensual": historial_mensual,
-            "proyeccion_futura": proyeccion_futura,
-            "facturas_detalle": facturas_detalle,
-            "avisos_api": avisos_facturacion,
-            "valor_nomina_digital_usd": costo_asignado_total,
-            "valor_comprometido_licencias_usd": costo_comprado_total,
-            "diferencia_ciclos_usd": diferencia_mes_actual,
-        },
+        "auditoria_facturacion": bloque_facturacion,
         "usuarios": usuarios_detalle,
     }
 
@@ -553,7 +575,7 @@ def main():
     with open("data/m365_data.json", "w", encoding="utf-8") as out:
         json.dump(salida, out, ensure_ascii=False, indent=2)
 
-    print("Sincronización completada: historial mensual y proyección futura generados.")
+    print("Sincronización completada: historial mensual, proyección y licencias actualizados.")
 
 
 if __name__ == "__main__":
