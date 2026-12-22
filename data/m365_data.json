@@ -1,6 +1,6 @@
 {
-  "ultima_actualizacion_utc": "2026-12-22 21:14:08 UTC",
-  "ultima_actualizacion_col": "2026-12-22 04:14 PM (Colombia)",
+  "ultima_actualizacion_utc": "2026-12-22 21:25:27 UTC",
+  "ultima_actualizacion_col": "2026-12-22 04:25 PM (Colombia)",
   "kpis": {
     "total_usuarios": 42,
     "cuentas_activas": 42,
@@ -99,36 +99,75 @@
   ],
   "auditoria_facturacion": {
     "factura": {
-      "origen": "fallback_config",
-      "etiqueta": "Último Corte (Respaldo)",
-      "monto_usd": 432.6,
-      "total_con_impuestos_usd": 432.6,
-      "cantidad_facturas": 1,
-      "estado": "Pendiente permisos IAM de facturación"
+      "origen": "azure_billing_api",
+      "etiqueta": "4 Facturas MCA Consolidadas",
+      "monto_usd": 822.3,
+      "total_con_impuestos_usd": 617.8,
+      "cantidad_facturas": 4,
+      "estado": "Sincronizado con Azure Billing"
     },
     "facturas_detalle": [
       {
-        "cuenta_etiqueta": "Cuenta Facturación #1 (Respaldo)",
-        "perfil_facturacion": "Configuración local",
-        "id_factura": "Corte Principal",
-        "fecha_factura": "—",
-        "fecha_vencimiento": "—",
-        "subtotal_usd": 432.6,
+        "cuenta_etiqueta": "Cuenta MCA #1",
+        "perfil_facturacion": "SERVIALCO SAS",
+        "id_factura": "G201957463",
+        "fecha_factura": "2026-11-29",
+        "fecha_vencimiento": "2026-11-29",
+        "subtotal_usd": 78.75,
         "impuestos_usd": 0.0,
-        "total_usd": 432.6,
+        "total_usd": 78.75,
         "moneda": "USD",
-        "estado_raw": "Fallback",
-        "estado": "Respaldo manual",
-        "origen": "fallback_config"
+        "estado_raw": "Paid",
+        "estado": "Pagada",
+        "origen": "azure_billing_api"
+      },
+      {
+        "cuenta_etiqueta": "Cuenta MCA #1",
+        "perfil_facturacion": "SERVIALCO SAS",
+        "id_factura": "G203419405",
+        "fecha_factura": "2026-12-06",
+        "fecha_vencimiento": "2026-12-06",
+        "subtotal_usd": 237.3,
+        "impuestos_usd": 0.0,
+        "total_usd": 237.3,
+        "moneda": "USD",
+        "estado_raw": "Paid",
+        "estado": "Pagada",
+        "origen": "azure_billing_api"
+      },
+      {
+        "cuenta_etiqueta": "Cuenta MCA #1",
+        "perfil_facturacion": "SERVIALCO SAS",
+        "id_factura": "G205688964",
+        "fecha_factura": "2026-12-11",
+        "fecha_vencimiento": "2026-12-11",
+        "subtotal_usd": 199.5,
+        "impuestos_usd": 0.0,
+        "total_usd": 199.5,
+        "moneda": "USD",
+        "estado_raw": "Paid",
+        "estado": "Pagada",
+        "origen": "azure_billing_api"
+      },
+      {
+        "cuenta_etiqueta": "Cuenta MCA #2",
+        "perfil_facturacion": "facturacion@servialco.com",
+        "id_factura": "G206489534",
+        "fecha_factura": "2026-12-15",
+        "fecha_vencimiento": "2026-12-15",
+        "subtotal_usd": 306.75,
+        "impuestos_usd": 0.0,
+        "total_usd": 102.25,
+        "moneda": "USD",
+        "estado_raw": "Paid",
+        "estado": "Pagada",
+        "origen": "azure_billing_api"
       }
     ],
-    "avisos_api": [
-      "Cuenta MCA #1: Permiso denegado (403). Asigna el rol 'Lector de cuenta de facturación' a la app en Azure Portal > IAM.",
-      "Cuenta MCA #2: Permiso denegado (403). Asigna el rol 'Lector de cuenta de facturación' a la app en Azure Portal > IAM."
-    ],
+    "avisos_api": [],
     "valor_nomina_digital_usd": 694.05,
     "valor_comprometido_licencias_usd": 694.05,
-    "diferencia_ciclos_usd": 261.45
+    "diferencia_ciclos_usd": -128.25
   },
   "usuarios": [
     {
