@@ -2,8 +2,8 @@ name: Actualizar Dashboard Microsoft 365
 
 on:
   schedule:
-    - cron: '0 11 * * *' # Todos los días a las 06:00 AM Bogotá (UTC-5)
-  workflow_dispatch:     # Permite ejecutarlo con un clic desde la pestaña Actions
+    - cron: '0 11 * * *' # Todos los días a las 06:00 AM Colombia (UTC-5)
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -23,12 +23,13 @@ jobs:
       - name: Instalar dependencias
         run: pip install requests
 
-      - name: Ejecutar sincronización con Microsoft 365
+      - name: Ejecutar sincronización con Microsoft 365 y Facturación MCA
         env:
           M365_TENANT_ID: ${{ secrets.M365_TENANT_ID }}
           M365_CLIENT_ID: ${{ secrets.M365_CLIENT_ID }}
           M365_CLIENT_SECRET: ${{ secrets.M365_CLIENT_SECRET }}
           M365_BILLING_ACCOUNT_ID: ${{ secrets.M365_BILLING_ACCOUNT_ID }}
+          M365_BILLING_ACCOUNT_ID_2: ${{ secrets.M365_BILLING_ACCOUNT_ID_2 }}
         run: python scripts/sync_m365.py
 
       - name: Guardar JSON actualizado y publicar en GitHub Pages
@@ -36,5 +37,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/m365_data.json
-          git diff --staged --quiet || git commit -m "chore: actualización diaria automática Microsoft 365"
+          git diff --staged --quiet || git commit -m "chore: actualización diaria Microsoft 365 y facturas MCA"
           git push
