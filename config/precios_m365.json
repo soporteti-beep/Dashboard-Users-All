@@ -1,9 +1,17 @@
 {
   "moneda": "USD",
-  "factura_manual_fallback": {
-    "mes_corte": "Último Corte",
-    "monto_facturado_usd": 432.60
-  },
+  "facturas_manuales_fallback": [
+    {
+      "cuenta": "Cuenta Facturación #1 (Respaldo)",
+      "etiqueta": "Corte Principal",
+      "monto_facturado_usd": 432.60
+    },
+    {
+      "cuenta": "Cuenta Facturación #2 (Respaldo)",
+      "etiqueta": "Corte Secundario",
+      "monto_facturado_usd": 0.00
+    }
+  ],
   "skus": {
     "O365_BUSINESS": {
       "nombre": "Aplicaciones de Microsoft 365 para negocios",
@@ -14,6 +22,11 @@
       "nombre": "Aplicaciones de Microsoft 365 para negocios",
       "nombre_corto": "M365 Apps",
       "precio_usd": 10.50
+    },
+    "OFFICESUBSCRIPTION": {
+      "nombre": "Aplicaciones de Microsoft 365 para empresas",
+      "nombre_corto": "M365 Apps",
+      "precio_usd": 12.00
     },
     "TEAMS_ESSENTIALS": {
       "nombre": "Microsoft Teams Essentials",
@@ -26,6 +39,11 @@
       "precio_usd": 4.20
     },
     "VISIOONLINE_PLAN2": {
+      "nombre": "Visio Plan 2",
+      "nombre_corto": "Visio Plan 2",
+      "precio_usd": 15.75
+    },
+    "VISIOCLIENT": {
       "nombre": "Visio Plan 2",
       "nombre_corto": "Visio Plan 2",
       "precio_usd": 15.75
