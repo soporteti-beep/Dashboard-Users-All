@@ -7,76 +7,110 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/microsoft.css">
+    <link rel="stylesheet" href="./assets/css/microsoft.css?v=2">
 </head>
 <body>
 
 <div class="container">
-    <div class="page-banner">
-        <div class="banner-left">
-            <h1><i class="fa-brands fa-microsoft"></i> Microsoft 365 · Facturas, Pagos y Directorio</h1>
-            <div class="banner-sub">Valores reales extraídos por API y procesados con SQL desde tus cuentas de Microsoft 365</div>
+    <!-- HERO BANNER -->
+    <header class="hero-banner">
+        <div class="hero-left">
+            <div class="hero-icon-box"><i class="fa-brands fa-microsoft"></i></div>
+            <div>
+                <h1>Microsoft 365 · Facturas, Pagos y Directorio</h1>
+                <div class="hero-sub">Información oficial consultada directamente desde Microsoft Graph API & Azure Billing API</div>
+            </div>
         </div>
-        <div class="banner-right">
+        <div class="hero-right">
             <div id="syncBadge" class="sync-badge">
                 <i class="fa-solid fa-rotate fa-spin"></i> Cargando tablas SQL...
             </div>
-            <button id="exportCsvBtn" class="btn-outline">
-                <i class="fa-solid fa-file-csv"></i> Exportar facturas
+            <button id="exportCsvBtn" class="btn-hero" title="Descargar facturas visibles en CSV">
+                <i class="fa-solid fa-file-invoice-dollar"></i> Facturas CSV
             </button>
-            <button onclick="window.print()" class="btn-outline">
+            <button id="exportUsersBtn" class="btn-hero" title="Descargar directorio en CSV">
+                <i class="fa-solid fa-users"></i> Usuarios CSV
+            </button>
+            <button onclick="window.print()" class="btn-hero" title="Imprimir o exportar en PDF">
                 <i class="fa-solid fa-print"></i> PDF
             </button>
         </div>
+    </header>
+
+    <div id="errorMessage" class="error-msg" style="display:none;">
+        <i class="fa-solid fa-triangle-exclamation"></i> No se pudo cargar <strong>data/m365_data.json</strong>. Ejecuta el workflow en GitHub Actions y recarga esta vista.
     </div>
 
-    <div id="errorMessage" class="error-msg">
-        ⚠️ Ejecuta una vez el workflow en GitHub Actions para generar las nuevas tablas SQL en <strong>data/m365_data.json</strong>.
-    </div>
-
-    <!-- SELECTOR IDÉNTICO A "CAMBIAR CUENTA DE FACTURACIÓN" DE LA CONSOLA -->
+    <!-- SELECTOR DE CUENTA DE FACTURACIÓN -->
     <div class="account-switcher">
         <div class="switcher-label">
-            <i class="fa-solid fa-building-columns" style="color:#0078d4;"></i>
-            Vista de cuenta de facturación:
+            <i class="fa-solid fa-building-columns"></i>
+            Vista de cuenta de facturación (MCA):
         </div>
         <div id="accountTabs" class="switcher-tabs"></div>
     </div>
 
-    <!-- KPIs DE FACTURACIÓN REALES (SIN VALORES TEÓRICOS INVENTADOS) -->
+    <!-- KPIs DE FACTURACIÓN REAL -->
     <section class="kpi-grid-4">
         <div class="kpi blue">
-            <div class="kpi-title">Facturas Emitidas (Últimos 12 meses)</div>
+            <div class="kpi-top">
+                <div class="kpi-title">Facturas Emitidas (12 meses)</div>
+                <div class="kpi-icon-badge"><i class="fa-solid fa-receipt"></i></div>
+            </div>
             <div id="kpiTotalInvoices" class="kpi-value">...</div>
-            <div id="kpiPendingBalance" class="kpi-subtitle">Importe pendiente: $0.00 USD</div>
+            <div id="kpiPendingBalance" class="kpi-subtitle">Importe pendiente (API): —</div>
         </div>
+
         <div class="kpi green">
-            <div class="kpi-title">Último Pago Registrado</div>
+            <div class="kpi-top">
+                <div class="kpi-title">Último Pago Registrado</div>
+                <div class="kpi-icon-badge"><i class="fa-solid fa-circle-check"></i></div>
+            </div>
             <div id="kpiLastPayment" class="kpi-value green-text">...</div>
-            <div id="kpiLastPaymentSub" class="kpi-subtitle">Consultando fecha de pago...</div>
+            <div id="kpiLastPaymentSub" class="kpi-subtitle">Consultando API...</div>
         </div>
+
         <div class="kpi purple">
-            <div class="kpi-title">Total Facturado en el Mes Actual</div>
-            <div id="kpiMonthPaid" class="kpi-value blue-text">...</div>
-            <div id="kpiMonthPaidSub" class="kpi-subtitle">Facturas del mes en curso</div>
+            <div class="kpi-top">
+                <div class="kpi-title">Facturado Mes Actual</div>
+                <div class="kpi-icon-badge"><i class="fa-solid fa-calendar-day"></i></div>
+            </div>
+            <div id="kpiMonthPaid" class="kpi-value purple-text">...</div>
+            <div id="kpiMonthPaidSub" class="kpi-subtitle">Emitido en el mes en curso</div>
         </div>
-        <div class="kpi yellow">
-            <div class="kpi-title">Siguiente Fecha de Corte</div>
+
+        <div class="kpi amber">
+            <div class="kpi-top">
+                <div class="kpi-title">Próximo Corte (API)</div>
+                <div class="kpi-icon-badge"><i class="fa-solid fa-clock"></i></div>
+            </div>
             <div id="kpiNextCutDate" class="kpi-value">...</div>
-            <div id="kpiNextCutSub" class="kpi-subtitle">Próxima renovación programada</div>
+            <div id="kpiNextCutSub" class="kpi-subtitle">Según fechas reportadas por Azure</div>
         </div>
     </section>
 
-    <!-- IZQUIERDA: HISTORIAL DE PAGOS | DERECHA: PRÓXIMAS FECHAS DE CORTE -->
+    <!-- IZQUIERDA: HISTORIAL FACTURAS | DERECHA: PRÓXIMOS CORTES -->
     <section class="split-grid">
         <div class="card">
             <div class="card-header">
                 <div>
-                    <h2 class="card-title">Facturas y Fechas de Pago (Últimos 12 Meses)</h2>
-                    <div class="card-description">Importes reales y fechas exactas de pago tal como figuran en tu consola Microsoft 365</div>
+                    <h2 class="card-title"><i class="fa-solid fa-file-invoice-dollar"></i> Facturas y Fechas de Pago</h2>
+                    <div class="card-description">Historial exacto de los últimos 12 meses reportado por Azure Billing API</div>
                 </div>
+                <span id="invoiceVisibleCount" class="count-chip">0 facturas</span>
             </div>
-            <div class="table-scroll">
+
+            <div class="table-toolbar">
+                <div class="search-box">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="text" id="invoiceSearch" placeholder="Buscar factura, perfil o fecha...">
+                </div>
+                <select id="invoiceMonthFilter" class="month-select">
+                    <option value="ALL">Todos los meses</option>
+                </select>
+            </div>
+
+            <div class="table-scroll scroll-tall">
                 <table class="console-table">
                     <thead>
                         <tr>
@@ -84,7 +118,7 @@
                             <th>Fecha factura</th>
                             <th>Perfil de facturación</th>
                             <th>Importe total</th>
-                            <th>Estado / Fecha de pago</th>
+                            <th>Estado / Pago</th>
                         </tr>
                     </thead>
                     <tbody id="paymentsTableBody"></tbody>
@@ -95,104 +129,181 @@
         <div class="card">
             <div class="card-header">
                 <div>
-                    <h2 class="card-title">Siguientes Fechas de Corte</h2>
-                    <div class="card-description">Próximos cobros programados según tus suscripciones y ciclos activos</div>
+                    <h2 class="card-title"><i class="fa-regular fa-calendar-days"></i> Próximos Cortes y Vencimientos</h2>
+                    <div class="card-description">Solo registros con fecha futura o vencimiento devuelto directamente por la API</div>
+                </div>
+                <span id="nextCutsCount" class="count-chip">0 registros</span>
+            </div>
+
+            <div class="table-scroll scroll-tall">
+                <table class="console-table" style="min-width: 440px;">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Producto / Factura</th>
+                            <th>Tipo</th>
+                            <th>Monto (API)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="nextCutsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ANALÍTICA VISUAL (3 GRÁFICAS) -->
+    <div class="section-heading">
+        <h2><i class="fa-solid fa-chart-column"></i> Analítica Visual en Vivo</h2>
+        <span>Generado dinámicamente a partir de las vistas SQL</span>
+    </div>
+
+    <section class="charts-grid-3">
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Pagos Facturados por Mes</h2>
+                    <div class="card-description">Suma neta mensual por cada cuenta MCA reportada</div>
+                </div>
+            </div>
+            <div class="chart-container"><canvas id="monthlyPaymentsChart"></canvas></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Licencias Asignadas en Consola</h2>
+                    <div class="card-description">Usuarios activos por SKU en Microsoft Graph</div>
+                </div>
+            </div>
+            <div class="chart-container"><canvas id="licenseChart"></canvas></div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title">Estado de Cuentas</h2>
+                    <div class="card-description">Habilitadas vs. bloqueadas</div>
+                </div>
+            </div>
+            <div class="chart-container"><canvas id="statusChart"></canvas></div>
+        </div>
+    </section>
+
+    <!-- DIRECTORIO ENTRA ID -->
+    <div class="section-heading">
+        <h2><i class="fa-solid fa-users-gear"></i> Directorio Microsoft Entra ID & Licencias</h2>
+        <span>Lectura directa de /v1.0/users y /v1.0/subscribedSkus</span>
+    </div>
+
+    <section class="kpi-grid-4">
+        <div class="kpi blue">
+            <div class="kpi-top">
+                <div class="kpi-title">Total Usuarios Miembro</div>
+                <div class="kpi-icon-badge"><i class="fa-solid fa-users"></i></div>
+            </div>
+            <div id="kpiTotalUsers" class="kpi-value">...</div>
+            <div class="kpi-subtitle">Excluye invitados externos (#EXT#)</div>
+        </div>
+
+        <div class="kpi green">
+            <div class="kpi-top">
+                <div class="kpi-title">Cuentas Activas</div>
+                <div class="kpi-icon-badge"><i class="fa-solid fa-user-check"></i></div>
+            </div>
+            <div id="kpiActiveUsers" class="kpi-value green-text">...</div>
+            <div class="kpi-subtitle">Inicio de sesión permitido</div>
+        </div>
+
+        <div class="kpi red">
+            <div class="kpi-top">
+                <div class="kpi-title">Cuentas Bloqueadas</div>
+                <div class="kpi-icon-badge"><i class="fa-solid fa-user-lock"></i></div>
+            </div>
+            <div id="kpiBlockedUsers" class="kpi-value red-text">...</div>
+            <div class="kpi-subtitle">Inicio de sesión restringido</div>
+        </div>
+
+        <div class="kpi amber">
+            <div class="kpi-top">
+                <div class="kpi-title">Sin Caducidad de Clave</div>
+                <div class="kpi-icon-badge"><i class="fa-solid fa-key"></i></div>
+            </div>
+            <div id="kpiPassNoExp" class="kpi-value">...</div>
+            <div class="kpi-subtitle">Política sin expiración activa</div>
+        </div>
+    </section>
+
+    <!-- LICENCIAS Y DEPARTAMENTOS -->
+    <section class="split-grid-equal">
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title"><i class="fa-solid fa-layer-group"></i> Inventario de Licencias en Consola</h2>
+                    <div class="card-description">Cantidades exactas compradas, asignadas y libres</div>
                 </div>
             </div>
             <div class="table-scroll">
                 <table class="console-table">
                     <thead>
                         <tr>
-                            <th>Próximo corte</th>
-                            <th>Suscripción / Perfil</th>
-                            <th>Frecuencia</th>
-                            <th>Monto estimado</th>
+                            <th>Producto / Código SKU</th>
+                            <th>Compradas</th>
+                            <th>Asignadas</th>
+                            <th>Libres</th>
+                            <th>Ocupación</th>
                         </tr>
                     </thead>
-                    <tbody id="nextCutsTableBody"></tbody>
+                    <tbody id="licensesTableBody"></tbody>
                 </table>
             </div>
+        </div>
 
-            <div class="chart-box-sm">
-                <canvas id="monthlyPaymentsChart"></canvas>
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <h2 class="card-title"><i class="fa-solid fa-sitemap"></i> Distribución por Departamento</h2>
+                    <div class="card-description">Atributo departamento en Microsoft Entra ID</div>
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table class="console-table" style="min-width: 300px;">
+                    <thead>
+                        <tr>
+                            <th>Departamento</th>
+                            <th>Usuarios</th>
+                            <th>Activos</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deptTableBody"></tbody>
+                </table>
             </div>
         </div>
     </section>
 
-    <!-- RESUMEN TÉCNICO DE USUARIOS Y LICENCIAS EN CONSOLA -->
-    <section class="kpi-grid-4">
-        <div class="kpi blue">
-            <div class="kpi-title">Total Usuarios Entra ID</div>
-            <div id="kpiTotalUsers" class="kpi-value">...</div>
-            <div class="kpi-subtitle">Cuentas miembro internas</div>
-        </div>
-        <div class="kpi green">
-            <div class="kpi-title">Cuentas Activas</div>
-            <div id="kpiActiveUsers" class="kpi-value">...</div>
-            <div class="kpi-subtitle">Inicio de sesión habilitado</div>
-        </div>
-        <div class="kpi yellow">
-            <div class="kpi-title">Cuentas Bloqueadas</div>
-            <div id="kpiBlockedUsers" class="kpi-value">...</div>
-            <div class="kpi-subtitle">Acceso restringido</div>
-        </div>
-        <div class="kpi purple">
-            <div class="kpi-title">Licencias de Pago (Uso / Total)</div>
-            <div id="kpiTotalLicenses" class="kpi-value">...</div>
-            <div class="kpi-subtitle">Asignadas frente a compradas</div>
-        </div>
-    </section>
-
-    <!-- TABLA DE LICENCIAS EN CONSOLA -->
+    <!-- TABLA DE USUARIOS -->
     <section class="card">
         <div class="card-header">
             <div>
-                <h2 class="card-title">Inventario de Licencias en Consola</h2>
-                <div class="card-description">Cantidades exactas reportadas por Microsoft Graph API</div>
+                <h2 class="card-title"><i class="fa-solid fa-address-book"></i> Usuarios en Microsoft Entra ID</h2>
+                <div class="card-description">Listado completo consultado mediante vistas SQL</div>
             </div>
-        </div>
-        <div class="table-scroll">
-            <table class="console-table">
-                <thead>
-                    <tr>
-                        <th>Producto</th>
-                        <th>Tipo</th>
-                        <th>Compradas</th>
-                        <th>Asignadas</th>
-                        <th>Disponibles</th>
-                    </tr>
-                </thead>
-                <tbody id="licensesTableBody"></tbody>
-            </table>
-        </div>
-    </section>
-
-    <!-- DIRECTORIO DE USUARIOS -->
-    <section class="card">
-        <div class="card-header">
-            <div>
-                <h2 class="card-title">Usuarios Activos en Microsoft Entra ID</h2>
-                <div class="card-description">Consultado y agrupado mediante SQL</div>
-            </div>
+            <span class="count-chip">Mostrando <strong id="userCount">0</strong> usuarios</span>
         </div>
 
         <div class="table-toolbar">
             <div class="filter-pills">
                 <button class="pill-btn active" data-filter="all">Todos</button>
-                <button class="pill-btn" data-filter="paid">Con licencia de pago</button>
-                <button class="pill-btn" data-filter="free">Solo gratis / Sin licencia</button>
+                <button class="pill-btn" data-filter="with-lic">Con licencias</button>
+                <button class="pill-btn" data-filter="without-lic">Sin licencia</button>
                 <button class="pill-btn" data-filter="blocked">Bloqueados</button>
             </div>
-            <div style="display:flex; align-items:center; gap:10px;">
-                <span style="font-size:12px; color:#64748b;">Mostrando <strong id="userCount">0</strong></span>
-                <div class="search-box">
-                    <i class="fa-solid fa-search"></i>
-                    <input type="text" id="userSearch" placeholder="Buscar usuario, correo o licencia...">
-                </div>
+            <div class="search-box">
+                <i class="fa-solid fa-search"></i>
+                <input type="text" id="userSearch" placeholder="Buscar nombre, correo, área o licencia...">
             </div>
         </div>
 
-        <div class="users-scroll">
+        <div class="table-scroll scroll-users">
             <table class="console-table">
                 <thead>
                     <tr>
@@ -208,9 +319,9 @@
         </div>
     </section>
 
-    <footer>Portal Microsoft 365 · Extracción API + Motor SQLite · SERVIALCO SAS</footer>
+    <footer>Portal Microsoft 365 · Extracción API + SQLite · SERVIALCO SAS</footer>
 </div>
 
-<script src="assets/js/microsoft.js"></script>
+<script src="./assets/js/microsoft.js?v=2"></script>
 </body>
 </html>
