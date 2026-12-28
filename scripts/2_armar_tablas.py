@@ -38,6 +38,7 @@ def main():
             "historial_mensual": consultar_filas(conn, "SELECT * FROM vw_historial_mensual"),
             "proximos_cortes": consultar_filas(conn, "SELECT * FROM vw_proximos_cortes"),
             "licencias": consultar_filas(conn, "SELECT * FROM vw_licencias_consola"),
+            "departamentos": consultar_filas(conn, "SELECT * FROM vw_departamentos"),
             "usuarios": consultar_filas(conn, "SELECT * FROM vw_usuarios"),
         }
 
