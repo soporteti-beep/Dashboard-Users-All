@@ -223,6 +223,10 @@ body {
     margin-bottom: 22px;
 }
 
+.kpi-grid-4.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
 .kpi {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -349,6 +353,10 @@ body {
     grid-template-columns: 1.32fr 1fr;
     gap: 18px;
     margin-bottom: 22px;
+}
+
+.split-grid.single-col {
+    grid-template-columns: 1fr;
 }
 
 .split-grid-equal {
@@ -678,14 +686,17 @@ footer {
 }
 
 @media (max-width: 1220px) {
-    .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .kpi-grid-4,
+    .kpi-grid-4.cols-3 { grid-template-columns: repeat(2, 1fr); }
     .charts-grid-3 { grid-template-columns: 1fr; }
-    .split-grid, .split-grid-equal { grid-template-columns: 1fr; }
+    .split-grid,
+    .split-grid-equal { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {
     .container { padding: 14px 12px 32px; }
-    .kpi-grid-4 { grid-template-columns: 1fr; }
+    .kpi-grid-4,
+    .kpi-grid-4.cols-3 { grid-template-columns: 1fr; }
     .hero-banner { padding: 18px; }
     .hero-left h1 { font-size: 18px; }
     .search-box { width: 100%; }
