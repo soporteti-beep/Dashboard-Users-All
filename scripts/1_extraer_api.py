@@ -57,7 +57,7 @@ def get_paginado(url_inicial: str, token: str) -> list:
         resp = requests.get(url, headers=headers, timeout=30)
         resp.raise_for_status()
         data = resp.json()
-        elementos.extend(data.get("value", []))
+        elementos.extend(data.get("value") or [])
         url = data.get("@odata.nextLink") or data.get("nextLink")
     return elementos
 
@@ -161,7 +161,13 @@ def extraer_graph_a_sqlite(conn: sqlite3.Connection):
 
         conn.execute(
             "INSERT OR REPLACE INTO raw_skus VALUES (?, ?, ?, ?, ?)",
-            (item.get("skuId"), item.get("skuPartNumber") or "", compradas, suspendidas, asignadas),
+            (
+                item.get("skuId"),
+                item.get("skuPartNumber") or "",
+                compradas,
+                suspendidas,
+                asignadas,
+            ),
         )
 
     users_url = (
@@ -238,29 +244,37 @@ def descargar_facturas_12_meses(billing_id: str, headers: dict, hoy_date) -> lis
     for i in range(4):
         fin = hoy_date - timedelta(days=92 * i)
         inicio = hoy_date - timedelta(days=92 * (i + 1))
-        url = (
+        next_url = (
             f"https://management.azure.com/providers/Microsoft.Billing/"
             f"billingAccounts/{billing_id}/invoices"
             f"?api-version=2024-04-01&periodStartDate={inicio}&periodEndDate={fin}"
         )
-        resp = requests.get(url, headers=headers, timeout=30)
-        if resp.status_code == 400 and i == 0:
-            url_fb = (
-                f"https://management.azure.com/providers/Microsoft.Billing/"
-                f"billingAccounts/{billing_id}/invoices?api-version=2024-04-01"
-            )
-            resp = requests.get(url_fb, headers=headers, timeout=30)
+        while next_url:
+            resp = requests.get(next_url, headers=headers, timeout=30)
+            if resp.status_code == 400 and i == 0 and not por_id:
+                url_fb = (
+                    f"https://management.azure.com/providers/Microsoft.Billing/"
+                    f"billingAccounts/{billing_id}/invoices?api-version=2024-04-01"
+                )
+                while url_fb:
+                    r_fb = requests.get(url_fb, headers=headers, timeout=30)
+                    r_fb.raise_for_status()
+                    d_fb = r_fb.json()
+                    for it in d_fb.get("value") or []:
+                        por_id[it.get("name")] = it
+                    url_fb = d_fb.get("nextLink") or d_fb.get("@odata.nextLink")
+                return list(por_id.values())
+
+            if resp.status_code in (401, 403):
+                raise PermissionError(
+                    f"Error {resp.status_code} de permisos IAM en Cuenta {billing_id}"
+                )
+
             resp.raise_for_status()
-            for it in resp.json().get("value", []):
+            data = resp.json()
+            for it in data.get("value") or []:
                 por_id[it.get("name")] = it
-            break
-
-        if resp.status_code in (401, 403):
-            raise PermissionError(f"Error {resp.status_code} de permisos IAM en Cuenta {billing_id}")
-
-        resp.raise_for_status()
-        for it in resp.json().get("value", []):
-            por_id[it.get("name")] = it
+            next_url = data.get("nextLink") or data.get("@odata.nextLink")
 
     return list(por_id.values())
 
@@ -268,17 +282,26 @@ def descargar_facturas_12_meses(billing_id: str, headers: dict, hoy_date) -> lis
 def extraer_suscripciones_mca(conn: sqlite3.Connection, idx: int, billing_id: str, headers: dict):
     """Guarda únicamente los campos reales devueltos por Azure billingSubscriptions."""
     for api_ver in ("2024-04-01", "2020-05-01"):
-        url = (
+        next_url = (
             f"https://management.azure.com/providers/Microsoft.Billing/"
             f"billingAccounts/{billing_id}/billingSubscriptions?api-version={api_ver}"
         )
         try:
-            resp = requests.get(url, headers=headers, timeout=30)
-            if not resp.ok:
-                continue
-            items = resp.json().get("value", [])
-            guardadas = 0
+            items = []
+            ok = False
+            while next_url:
+                resp = requests.get(next_url, headers=headers, timeout=30)
+                if not resp.ok:
+                    break
+                ok = True
+                data = resp.json()
+                items.extend(data.get("value") or [])
+                next_url = data.get("nextLink") or data.get("@odata.nextLink")
 
+            if not ok:
+                continue
+
+            guardadas = 0
             for sub in items:
                 props = sub.get("properties") or {}
                 estado = str(props.get("status") or props.get("subscriptionStatus") or "").strip()
@@ -295,15 +318,17 @@ def extraer_suscripciones_mca(conn: sqlite3.Connection, idx: int, billing_id: st
                     or props.get("amount")
                     or props.get("lastMonthCharges")
                 )
+                monto_val = None
+                moneda = ""
                 if isinstance(monto_raw, dict) and monto_raw.get("value") is not None:
-                    monto_val = round(float(monto_raw["value"]), 2)
-                    moneda = str(monto_raw.get("currency") or "").strip()
+                    try:
+                        monto_val = round(float(monto_raw["value"]), 2)
+                        moneda = str(monto_raw.get("currency") or "").strip()
+                    except (ValueError, TypeError):
+                        monto_val = None
+                        moneda = ""
                 elif isinstance(monto_raw, (int, float)):
                     monto_val = round(float(monto_raw), 2)
-                    moneda = ""
-                else:
-                    monto_val = None
-                    moneda = ""
 
                 qty_raw = props.get("quantity")
                 cantidad = int(qty_raw) if isinstance(qty_raw, (int, float)) else None
