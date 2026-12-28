@@ -1,5 +1,5 @@
 {
-  "ultima_actualizacion_col": "28/12/2026 03:51 PM (Colombia)",
+  "ultima_actualizacion_col": "28/12/2026 04:11 PM (Colombia)",
   "mes_actual_clave": "2026-12",
   "kpis_directorio": {
     "total_usuarios": 42,
@@ -999,6 +999,19 @@
       "origen_fecha": "Fin de término (API)"
     },
     {
+      "cuenta_num": 0,
+      "cuenta_etiqueta": "Microsoft Graph",
+      "perfil_nombre": "Suscripción Tenant (Entra ID)",
+      "producto": "Visio Plan 2",
+      "cantidad": 5,
+      "frecuencia": "Enabled",
+      "fecha_corte_iso": "2027-06-27",
+      "fecha_corte_fmt": "27/06/2027",
+      "monto_api_usd": null,
+      "moneda": "",
+      "origen_fecha": "Ciclo suscripción (Graph API)"
+    },
+    {
       "cuenta_num": 1,
       "cuenta_etiqueta": "Cuenta MCA #1",
       "perfil_nombre": "SERVIALCO SAS",
@@ -1025,6 +1038,32 @@
       "origen_fecha": "Fin de término (API)"
     },
     {
+      "cuenta_num": 0,
+      "cuenta_etiqueta": "Microsoft Graph",
+      "perfil_nombre": "Suscripción Tenant (Entra ID)",
+      "producto": "Microsoft Teams Essentials",
+      "cantidad": 19,
+      "frecuencia": "Enabled",
+      "fecha_corte_iso": "2027-07-04",
+      "fecha_corte_fmt": "04/07/2027",
+      "monto_api_usd": null,
+      "moneda": "",
+      "origen_fecha": "Ciclo suscripción (Graph API)"
+    },
+    {
+      "cuenta_num": 0,
+      "cuenta_etiqueta": "Microsoft Graph",
+      "perfil_nombre": "Suscripción Tenant (Entra ID)",
+      "producto": "Planner y Project Plan 3",
+      "cantidad": 5,
+      "frecuencia": "Enabled",
+      "fecha_corte_iso": "2027-07-04",
+      "fecha_corte_fmt": "04/07/2027",
+      "monto_api_usd": null,
+      "moneda": "",
+      "origen_fecha": "Ciclo suscripción (Graph API)"
+    },
+    {
       "cuenta_num": 1,
       "cuenta_etiqueta": "Cuenta MCA #1",
       "perfil_nombre": "SERVIALCO SAS",
@@ -1038,6 +1077,32 @@
       "origen_fecha": "Fin de término (API)"
     },
     {
+      "cuenta_num": 0,
+      "cuenta_etiqueta": "Microsoft Graph",
+      "perfil_nombre": "Suscripción Tenant (Entra ID)",
+      "producto": "Aplicaciones de Microsoft 365 para negocios",
+      "cantidad": 19,
+      "frecuencia": "Enabled",
+      "fecha_corte_iso": "2027-08-09",
+      "fecha_corte_fmt": "09/08/2027",
+      "monto_api_usd": null,
+      "moneda": "",
+      "origen_fecha": "Ciclo suscripción (Graph API)"
+    },
+    {
+      "cuenta_num": 0,
+      "cuenta_etiqueta": "Microsoft Graph",
+      "perfil_nombre": "Suscripción Tenant (Entra ID)",
+      "producto": "Aplicaciones de Microsoft 365 para negocios",
+      "cantidad": 2,
+      "frecuencia": "Enabled",
+      "fecha_corte_iso": "2027-10-16",
+      "fecha_corte_fmt": "16/10/2027",
+      "monto_api_usd": null,
+      "moneda": "",
+      "origen_fecha": "Ciclo suscripción (Graph API)"
+    },
+    {
       "cuenta_num": 2,
       "cuenta_etiqueta": "Cuenta MCA #2",
       "perfil_nombre": "facturacion@servialco.com",
@@ -1049,6 +1114,45 @@
       "monto_api_usd": null,
       "moneda": "",
       "origen_fecha": "Fin de término (API)"
+    },
+    {
+      "cuenta_num": 0,
+      "cuenta_etiqueta": "Microsoft Graph",
+      "perfil_nombre": "Suscripción Tenant (Entra ID)",
+      "producto": "Aplicaciones de Microsoft 365 para negocios",
+      "cantidad": 3,
+      "frecuencia": "Enabled",
+      "fecha_corte_iso": "2027-10-20",
+      "fecha_corte_fmt": "20/10/2027",
+      "monto_api_usd": null,
+      "moneda": "",
+      "origen_fecha": "Ciclo suscripción (Graph API)"
+    },
+    {
+      "cuenta_num": 0,
+      "cuenta_etiqueta": "Microsoft Graph",
+      "perfil_nombre": "Suscripción Tenant (Entra ID)",
+      "producto": "Aplicaciones de Microsoft 365 para negocios",
+      "cantidad": 12,
+      "frecuencia": "Enabled",
+      "fecha_corte_iso": "2027-10-28",
+      "fecha_corte_fmt": "28/10/2027",
+      "monto_api_usd": null,
+      "moneda": "",
+      "origen_fecha": "Ciclo suscripción (Graph API)"
+    },
+    {
+      "cuenta_num": 0,
+      "cuenta_etiqueta": "Microsoft Graph",
+      "perfil_nombre": "Suscripción de prueba (Entra ID)",
+      "producto": "WINDOWS_STORE",
+      "cantidad": 25,
+      "frecuencia": "Prueba",
+      "fecha_corte_iso": "2034-05-08",
+      "fecha_corte_fmt": "08/05/2034",
+      "monto_api_usd": null,
+      "moneda": "",
+      "origen_fecha": "Ciclo suscripción (Graph API)"
     }
   ],
   "licencias": [
