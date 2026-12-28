@@ -30,7 +30,7 @@ def main():
         kpis = kpis_lista[0] if kpis_lista else {}
 
         salida = {
-            "ultima_actualizacion_col": meta.get("ultima_actualizacion_col", "Sincronizado"),
+            "ultima_actualizacion_col": meta.get("ultima_actualizacion_col", ""),
             "mes_actual_clave": meta.get("mes_actual_clave", ""),
             "kpis_directorio": kpis,
             "cuentas_mca": consultar_filas(conn, "SELECT * FROM vw_cuentas_mca"),
