@@ -1,23 +1,24 @@
--- 1. Traducción únicamente de nombres comerciales oficiales (conserva siempre sku_part_number real)
+-- 1. Traducción únicamente de nombres comerciales oficiales (conserva sku_part_number real)
 DROP TABLE IF EXISTS catalogo_nombres_sku;
 CREATE TABLE catalogo_nombres_sku (
     sku_part_number TEXT PRIMARY KEY,
     nombre_producto TEXT,
-    nombre_corto TEXT
+    nombre_corto TEXT,
+    es_gratuito INTEGER
 );
 
 INSERT INTO catalogo_nombres_sku VALUES
-    ('O365_BUSINESS', 'Aplicaciones de Microsoft 365 para negocios', 'M365 Apps'),
-    ('SMB_APPS', 'Aplicaciones de Microsoft 365 para negocios', 'M365 Apps'),
-    ('OFFICESUBSCRIPTION', 'Aplicaciones de Microsoft 365 para empresas', 'M365 Apps Emp.'),
-    ('TEAMS_ESSENTIALS', 'Microsoft Teams Essentials', 'Teams Essentials'),
-    ('TEAMS_ESSENTIALS_AAD', 'Microsoft Teams Essentials', 'Teams Essentials'),
-    ('VISIOONLINE_PLAN2', 'Visio Plan 2', 'Visio Plan 2'),
-    ('VISIOCLIENT', 'Visio Plan 2', 'Visio Plan 2'),
-    ('PROJECTPROFESSIONAL', 'Planner y Project Plan 3', 'Planner / Project'),
-    ('FLOW_FREE', 'Microsoft Power Automate Free', 'Power Automate Free'),
-    ('FABRIC_FREE', 'Microsoft Fabric (Gratis)', 'Fabric Gratis'),
-    ('POWER_BI_STANDARD', 'Power BI (Gratis)', 'Power BI Gratis');
+    ('O365_BUSINESS', 'Aplicaciones de Microsoft 365 para negocios', 'M365 Apps', 0),
+    ('SMB_APPS', 'Aplicaciones de Microsoft 365 para negocios', 'M365 Apps', 0),
+    ('OFFICESUBSCRIPTION', 'Aplicaciones de Microsoft 365 para empresas', 'M365 Apps Emp.', 0),
+    ('TEAMS_ESSENTIALS', 'Microsoft Teams Essentials', 'Teams Essentials', 0),
+    ('TEAMS_ESSENTIALS_AAD', 'Microsoft Teams Essentials', 'Teams Essentials', 0),
+    ('VISIOONLINE_PLAN2', 'Visio Plan 2', 'Visio Plan 2', 0),
+    ('VISIOCLIENT', 'Visio Plan 2', 'Visio Plan 2', 0),
+    ('PROJECTPROFESSIONAL', 'Planner y Project Plan 3', 'Planner / Project', 0),
+    ('FLOW_FREE', 'Microsoft Power Automate Free', 'Power Automate Free', 1),
+    ('FABRIC_FREE', 'Microsoft Fabric (Gratis)', 'Fabric Gratis', 1),
+    ('POWER_BI_STANDARD', 'Power BI (Gratis)', 'Power BI Gratis', 1);
 
 -- 2. Cuentas de facturación MCA reales
 DROP VIEW IF EXISTS vw_cuentas_mca;
@@ -84,7 +85,7 @@ WHERE fecha_factura != ''
 GROUP BY substr(fecha_factura, 1, 7), cuenta_num
 ORDER BY mes_clave ASC, cuenta_num ASC;
 
--- 5. Fechas reales reportadas DIRECTAMENTE por Azure API (cero estimaciones)
+-- 5. Fechas reales reportadas por Azure Billing API + Microsoft Graph (/directory/subscriptions)
 DROP VIEW IF EXISTS vw_proximos_cortes;
 CREATE VIEW vw_proximos_cortes AS
 SELECT
@@ -92,22 +93,51 @@ SELECT
     'Cuenta MCA #' || s.cuenta_num AS cuenta_etiqueta,
     COALESCE(NULLIF(s.perfil_nombre, ''), '—') AS perfil_nombre,
     COALESCE(NULLIF(s.producto, ''), s.sub_id) AS producto,
-    s.cantidad,
+    COALESCE(s.cantidad, g.total_licencias) AS cantidad,
     CASE
         WHEN UPPER(s.frecuencia_raw) LIKE '%P1Y%' OR UPPER(s.frecuencia_raw) LIKE '%ANNUAL%' THEN 'Anual'
         WHEN UPPER(s.frecuencia_raw) LIKE '%P1M%' OR UPPER(s.frecuencia_raw) LIKE '%MONTH%' THEN 'Mensual'
         ELSE COALESCE(NULLIF(s.frecuencia_raw, ''), '—')
     END AS frecuencia,
-    COALESCE(NULLIF(s.proxima_fecha_corte, ''), NULLIF(s.fecha_fin_termino, '')) AS fecha_corte_iso,
-    strftime('%d/%m/%Y', COALESCE(NULLIF(s.proxima_fecha_corte, ''), NULLIF(s.fecha_fin_termino, ''))) AS fecha_corte_fmt,
+    COALESCE(NULLIF(s.proxima_fecha_corte, ''), NULLIF(g.next_lifecycle_date, ''), NULLIF(s.fecha_fin_termino, '')) AS fecha_corte_iso,
+    strftime('%d/%m/%Y', COALESCE(NULLIF(s.proxima_fecha_corte, ''), NULLIF(g.next_lifecycle_date, ''), NULLIF(s.fecha_fin_termino, ''))) AS fecha_corte_fmt,
     s.monto_ciclo_usd AS monto_api_usd,
     s.moneda,
     CASE
-        WHEN s.proxima_fecha_corte != '' THEN 'Próximo corte (API)'
+        WHEN s.proxima_fecha_corte != '' THEN 'Próximo corte (Azure API)'
+        WHEN COALESCE(g.next_lifecycle_date, '') != '' AND g.next_lifecycle_date != COALESCE(s.fecha_fin_termino, '') THEN 'Ciclo suscripción (Graph API)'
         ELSE 'Fin de término (API)'
     END AS origen_fecha
 FROM raw_suscripciones_mca s
-WHERE (s.proxima_fecha_corte != '' OR s.fecha_fin_termino != '')
+LEFT JOIN raw_suscripciones_graph g
+    ON g.commerce_sub_id != '' AND LOWER(g.commerce_sub_id) = LOWER(s.sub_id)
+WHERE COALESCE(NULLIF(s.proxima_fecha_corte, ''), NULLIF(g.next_lifecycle_date, ''), NULLIF(s.fecha_fin_termino, '')) IS NOT NULL
+
+UNION ALL
+
+SELECT
+    0 AS cuenta_num,
+    'Microsoft Graph' AS cuenta_etiqueta,
+    CASE WHEN g.es_prueba = 1 THEN 'Suscripción de prueba (Entra ID)' ELSE 'Suscripción Tenant (Entra ID)' END AS perfil_nombre,
+    COALESCE(c.nombre_producto, NULLIF(g.sku_part_number, ''), g.graph_sub_id) AS producto,
+    g.total_licencias AS cantidad,
+    CASE WHEN g.es_prueba = 1 THEN 'Prueba' ELSE g.estado END AS frecuencia,
+    g.next_lifecycle_date AS fecha_corte_iso,
+    strftime('%d/%m/%Y', g.next_lifecycle_date) AS fecha_corte_fmt,
+    NULL AS monto_api_usd,
+    '' AS moneda,
+    'Ciclo suscripción (Graph API)' AS origen_fecha
+FROM raw_suscripciones_graph g
+LEFT JOIN catalogo_nombres_sku c ON g.sku_part_number = c.sku_part_number
+WHERE g.next_lifecycle_date != ''
+  AND COALESCE(c.es_gratuito, 0) = 0
+  AND (
+      g.commerce_sub_id = ''
+      OR NOT EXISTS (
+          SELECT 1 FROM raw_suscripciones_mca s
+          WHERE LOWER(s.sub_id) = LOWER(g.commerce_sub_id)
+      )
+  )
 
 UNION ALL
 
