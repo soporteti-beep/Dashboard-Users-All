@@ -1,34 +1,34 @@
--- 1. Catálogo limpio de nombres oficiales (sin precios inventados)
+-- 1. Traducción opcional solo de nombres oficiales Microsoft (mantiene siempre el sku_part_number real)
 DROP TABLE IF EXISTS catalogo_nombres_sku;
 CREATE TABLE catalogo_nombres_sku (
     sku_part_number TEXT PRIMARY KEY,
     nombre_producto TEXT,
-    es_pago INTEGER
+    nombre_corto TEXT
 );
 
 INSERT INTO catalogo_nombres_sku VALUES
-    ('O365_BUSINESS', 'Aplicaciones de Microsoft 365 para negocios', 1),
-    ('SMB_APPS', 'Aplicaciones de Microsoft 365 para negocios', 1),
-    ('OFFICESUBSCRIPTION', 'Aplicaciones de Microsoft 365 para empresas', 1),
-    ('TEAMS_ESSENTIALS', 'Microsoft Teams Essentials', 1),
-    ('TEAMS_ESSENTIALS_AAD', 'Microsoft Teams Essentials', 1),
-    ('VISIOONLINE_PLAN2', 'Visio Plan 2', 1),
-    ('VISIOCLIENT', 'Visio Plan 2', 1),
-    ('PROJECTPROFESSIONAL', 'Planner y Project Plan 3', 1),
-    ('FLOW_FREE', 'Microsoft Power Automate Free', 0),
-    ('FABRIC_FREE', 'Microsoft Fabric (Gratis)', 0),
-    ('POWER_BI_STANDARD', 'Power BI (Gratis)', 0);
+    ('O365_BUSINESS', 'Aplicaciones de Microsoft 365 para negocios', 'M365 Apps'),
+    ('SMB_APPS', 'Aplicaciones de Microsoft 365 para negocios', 'M365 Apps'),
+    ('OFFICESUBSCRIPTION', 'Aplicaciones de Microsoft 365 para empresas', 'M365 Apps Emp.'),
+    ('TEAMS_ESSENTIALS', 'Microsoft Teams Essentials', 'Teams Essentials'),
+    ('TEAMS_ESSENTIALS_AAD', 'Microsoft Teams Essentials', 'Teams Essentials'),
+    ('VISIOONLINE_PLAN2', 'Visio Plan 2', 'Visio Plan 2'),
+    ('VISIOCLIENT', 'Visio Plan 2', 'Visio Plan 2'),
+    ('PROJECTPROFESSIONAL', 'Planner y Project Plan 3', 'Planner / Project'),
+    ('FLOW_FREE', 'Microsoft Power Automate Free', 'Power Automate Free'),
+    ('FABRIC_FREE', 'Microsoft Fabric (Gratis)', 'Fabric Gratis'),
+    ('POWER_BI_STANDARD', 'Power BI (Gratis)', 'Power BI Gratis');
 
--- 2. Vista de resumen por cada Cuenta de Facturación MCA (igual al selector de la consola)
+-- 2. Cuentas de facturación reales (MCA)
 DROP VIEW IF EXISTS vw_cuentas_mca;
 CREATE VIEW vw_cuentas_mca AS
 SELECT
     cuenta_num,
     'Cuenta MCA #' || cuenta_num AS cuenta_etiqueta,
-    GROUP_CONCAT(DISTINCT perfil_nombre) AS nombre_consola,
+    COALESCE(GROUP_CONCAT(DISTINCT NULLIF(perfil_nombre, '')), 'Cuenta MCA #' || cuenta_num) AS nombre_consola,
     COUNT(*) AS total_facturas_12m,
-    ROUND(SUM(importe_pendiente_usd), 2) AS importe_pendiente_usd,
-    ROUND(SUM(importe_total_usd), 2) AS total_pagado_12m_usd,
+    ROUND(COALESCE(SUM(importe_pendiente_usd), 0), 2) AS importe_pendiente_usd,
+    ROUND(COALESCE(SUM(importe_total_usd), 0), 2) AS total_pagado_12m_usd,
     ROUND(SUM(CASE
         WHEN substr(fecha_factura, 1, 7) = (SELECT valor FROM meta_sync WHERE clave = 'mes_actual_clave')
         THEN importe_total_usd ELSE 0 END
@@ -37,24 +37,26 @@ FROM raw_facturas
 GROUP BY cuenta_num
 ORDER BY cuenta_num ASC;
 
--- 3. Vista de Historial de Facturas y Fechas Exactas de Pago (idéntica a Facturas y pagos)
+-- 3. Historial exacto de facturas y fechas reales de pago
 DROP VIEW IF EXISTS vw_historial_pagos;
 CREATE VIEW vw_historial_pagos AS
 SELECT
     id_factura,
     cuenta_num,
     'Cuenta MCA #' || cuenta_num AS cuenta_etiqueta,
-    perfil_nombre AS perfil_facturacion,
+    COALESCE(NULLIF(perfil_nombre, ''), '—') AS perfil_facturacion,
     fecha_factura AS fecha_factura_iso,
     substr(fecha_factura, 1, 7) AS mes_clave,
     CASE WHEN fecha_factura != '' THEN strftime('%d/%m/%Y', fecha_factura) ELSE '—' END AS fecha_factura_fmt,
-    CASE WHEN periodo_inicio != '' THEN strftime('%d/%m/%Y', periodo_inicio) ELSE strftime('%d/%m/%Y', fecha_factura) END AS periodo_fmt,
+    CASE WHEN periodo_inicio != '' THEN strftime('%d/%m/%Y', periodo_inicio) ELSE '—' END AS periodo_fmt,
     fecha_pago AS fecha_pago_iso,
     CASE WHEN fecha_pago != '' THEN strftime('%d/%m/%Y', fecha_pago) ELSE '—' END AS fecha_pago_fmt,
+    metodo_pago,
     ROUND(subtotal_usd, 2) AS cargos_base_usd,
+    ROUND(impuestos_usd, 2) AS impuestos_usd,
     ROUND(reembolso_usd, 2) AS reembolso_usd,
     ROUND(importe_total_usd, 2) AS importe_total_usd,
-    ROUND(importe_pendiente_usd, 2) AS importe_pendiente_usd,
+    importe_pendiente_usd,
     moneda,
     estado_raw,
     CASE
@@ -67,7 +69,7 @@ SELECT
 FROM raw_facturas
 ORDER BY fecha_factura DESC, id_factura DESC;
 
--- 4. Vista de Pagos Agrupados por Mes Calendario
+-- 4. Sumas mensuales exactas por cuenta
 DROP VIEW IF EXISTS vw_historial_mensual;
 CREATE VIEW vw_historial_mensual AS
 SELECT
@@ -80,92 +82,50 @@ WHERE fecha_factura != ''
 GROUP BY substr(fecha_factura, 1, 7), cuenta_num
 ORDER BY mes_clave ASC, cuenta_num ASC;
 
--- 5. Vista de Siguientes Fechas de Corte (usa suscripciones reales MCA o ciclo de facturas)
+-- 5. Próximos cortes y vencimientos reportados DIRECTAMENTE por Azure API (cero estimaciones)
 DROP VIEW IF EXISTS vw_proximos_cortes;
 CREATE VIEW vw_proximos_cortes AS
-WITH ultimas_por_perfil AS (
-    SELECT
-        f.cuenta_num,
-        f.perfil_id,
-        f.perfil_nombre,
-        f.id_factura,
-        f.fecha_factura,
-        f.importe_total_usd,
-        f.moneda,
-        COUNT(*) OVER (PARTITION BY f.cuenta_num, f.perfil_id) AS facturas_en_12m,
-        ROW_NUMBER() OVER (PARTITION BY f.cuenta_num, f.perfil_id ORDER BY f.fecha_factura DESC) AS rn
-    FROM raw_facturas f
-),
-cortes_por_ciclo AS (
-    SELECT
-        u.cuenta_num,
-        'Cuenta MCA #' || u.cuenta_num AS cuenta_etiqueta,
-        u.perfil_nombre,
-        'Renovación perfil (' || u.id_factura || ')' AS producto,
-        NULL AS cantidad,
-        CASE
-            WHEN u.facturas_en_12m <= 2 AND u.fecha_factura < date('now', '-45 days') THEN 'Anual / Periódico'
-            ELSE 'Mensual'
-        END AS frecuencia,
-        CASE
-            WHEN u.facturas_en_12m <= 2 AND u.fecha_factura < date('now', '-45 days') THEN date(u.fecha_factura, '+1 year')
-            WHEN date(u.fecha_factura, '+1 month') >= date('now') THEN date(u.fecha_factura, '+1 month')
-            ELSE date(u.fecha_factura, '+2 months')
-        END AS fecha_corte_iso,
-        ROUND(u.importe_total_usd, 2) AS monto_estimado_usd,
-        u.moneda,
-        'Ciclo de facturación' AS origen_fecha
-    FROM ultimas_por_perfil u
-    WHERE u.rn = 1
-      AND NOT EXISTS (
-          SELECT 1 FROM raw_suscripciones_mca s
-          WHERE s.cuenta_num = u.cuenta_num
-            AND s.perfil_id = u.perfil_id
-            AND s.proxima_fecha_corte != ''
-      )
-)
 SELECT
     s.cuenta_num,
     'Cuenta MCA #' || s.cuenta_num AS cuenta_etiqueta,
-    s.perfil_nombre,
-    s.producto,
+    COALESCE(NULLIF(s.perfil_nombre, ''), '—') AS perfil_nombre,
+    COALESCE(NULLIF(s.producto, ''), s.sub_id) AS producto,
     s.cantidad,
-    s.frecuencia,
-    s.proxima_fecha_corte AS fecha_corte_iso,
-    strftime('%d/%m/%Y', s.proxima_fecha_corte) AS fecha_corte_fmt,
     CASE
-        WHEN s.monto_ciclo_usd > 0 THEN ROUND(s.monto_ciclo_usd, 2)
-        WHEN (SELECT COUNT(*) FROM raw_suscripciones_mca s2
-              WHERE s2.cuenta_num = s.cuenta_num AND s2.perfil_id = s.perfil_id) = 1
-        THEN COALESCE(
-            (SELECT ROUND(f2.importe_total_usd, 2) FROM raw_facturas f2
-             WHERE f2.cuenta_num = s.cuenta_num AND f2.perfil_id = s.perfil_id
-             ORDER BY f2.fecha_factura DESC LIMIT 1), 0.0)
-        ELSE 0.0
-    END AS monto_estimado_usd,
-    s.moneda,
-    'Suscripción activa' AS origen_fecha
+        WHEN UPPER(s.frecuencia_raw) LIKE '%P1Y%' OR UPPER(s.frecuencia_raw) LIKE '%ANNUAL%' THEN 'Anual'
+        WHEN UPPER(s.frecuencia_raw) LIKE '%P1M%' OR UPPER(s.frecuencia_raw) LIKE '%MONTH%' THEN 'Mensual'
+        ELSE COALESCE(NULLIF(s.frecuencia_raw, ''), '—')
+    END AS frecuencia,
+    COALESCE(NULLIF(s.proxima_fecha_corte, ''), NULLIF(s.fecha_fin_termino, '')) AS fecha_corte_iso,
+    strftime('%d/%m/%Y', COALESCE(NULLIF(s.proxima_fecha_corte, ''), NULLIF(s.fecha_fin_termino, ''))) AS fecha_corte_fmt,
+    s.monto_ciclo_usd AS monto_api_usd,
+    COALESCE(NULLIF(s.moneda, ''), 'USD') AS moneda,
+    CASE
+        WHEN s.proxima_fecha_corte != '' THEN 'Próximo corte (API)'
+        ELSE 'Fin de término (API)'
+    END AS origen_fecha
 FROM raw_suscripciones_mca s
-WHERE s.proxima_fecha_corte != ''
+WHERE (s.proxima_fecha_corte != '' OR s.fecha_fin_termino != '')
 
 UNION ALL
 
 SELECT
-    c.cuenta_num,
-    c.cuenta_etiqueta,
-    c.perfil_nombre,
-    c.producto,
-    c.cantidad,
-    c.frecuencia,
-    c.fecha_corte_iso,
-    strftime('%d/%m/%Y', c.fecha_corte_iso) AS fecha_corte_fmt,
-    c.monto_estimado_usd,
-    c.moneda,
-    c.origen_fecha
-FROM cortes_por_ciclo c
+    f.cuenta_num,
+    'Cuenta MCA #' || f.cuenta_num AS cuenta_etiqueta,
+    COALESCE(NULLIF(f.perfil_nombre, ''), '—') AS perfil_nombre,
+    'Factura pendiente ' || f.id_factura AS producto,
+    NULL AS cantidad,
+    'Vencimiento factura' AS frecuencia,
+    f.fecha_vencimiento AS fecha_corte_iso,
+    strftime('%d/%m/%Y', f.fecha_vencimiento) AS fecha_corte_fmt,
+    f.importe_pendiente_usd AS monto_api_usd,
+    COALESCE(NULLIF(f.moneda, ''), 'USD') AS moneda,
+    'Factura abierta (API)' AS origen_fecha
+FROM raw_facturas f
+WHERE f.estado_raw IN ('Due', 'PastDue') AND f.fecha_vencimiento != ''
 ORDER BY fecha_corte_iso ASC;
 
--- 6. Vista de KPIs Técnicos del Directorio Entra ID
+-- 6. KPIs del directorio Microsoft Entra ID
 DROP VIEW IF EXISTS vw_kpis_directorio;
 CREATE VIEW vw_kpis_directorio AS
 SELECT
@@ -173,44 +133,53 @@ SELECT
     COALESCE(SUM(activo), 0) AS cuentas_activas,
     COUNT(*) - COALESCE(SUM(activo), 0) AS cuentas_bloqueadas,
     COALESCE(SUM(pass_no_expira), 0) AS pass_nunca_expira,
-    (SELECT COALESCE(SUM(s.compradas), 0)
-     FROM raw_skus s LEFT JOIN catalogo_nombres_sku c ON s.sku_part_number = c.sku_part_number
-     WHERE COALESCE(c.es_pago, 1) = 1) AS licencias_pago_compradas,
-    (SELECT COALESCE(SUM(s.asignadas), 0)
-     FROM raw_skus s LEFT JOIN catalogo_nombres_sku c ON s.sku_part_number = c.sku_part_number
-     WHERE COALESCE(c.es_pago, 1) = 1) AS licencias_pago_asignadas
+    (SELECT COALESCE(SUM(compradas), 0) FROM raw_skus) AS total_licencias_compradas,
+    (SELECT COALESCE(SUM(asignadas), 0) FROM raw_skus) AS total_licencias_asignadas
 FROM raw_usuarios;
 
--- 7. Vista de Inventario de Licencias en Consola
+-- 7. Licencias exactas reportadas por Microsoft Graph (/subscribedSkus)
 DROP VIEW IF EXISTS vw_licencias_consola;
 CREATE VIEW vw_licencias_consola AS
 SELECT
+    s.sku_part_number,
     COALESCE(c.nombre_producto, s.sku_part_number) AS producto,
-    COALESCE(c.es_pago, 1) AS es_pago,
+    COALESCE(c.nombre_corto, s.sku_part_number) AS nombre_corto,
     SUM(s.compradas) AS compradas,
+    SUM(s.suspendidas) AS suspendidas,
     SUM(s.asignadas) AS asignadas,
     MAX(SUM(s.compradas) - SUM(s.asignadas), 0) AS disponibles
 FROM raw_skus s
 LEFT JOIN catalogo_nombres_sku c ON s.sku_part_number = c.sku_part_number
-GROUP BY COALESCE(c.nombre_producto, s.sku_part_number), COALESCE(c.es_pago, 1)
-ORDER BY es_pago DESC, asignadas DESC;
+GROUP BY s.sku_part_number, COALESCE(c.nombre_producto, s.sku_part_number), COALESCE(c.nombre_corto, s.sku_part_number)
+ORDER BY asignadas DESC, compradas DESC;
 
--- 8. Vista de Directorio de Usuarios con sus Licencias
+-- 8. Departamentos exactos desde Microsoft Entra ID
+DROP VIEW IF EXISTS vw_departamentos;
+CREATE VIEW vw_departamentos AS
+SELECT
+    COALESCE(NULLIF(departamento, ''), 'Sin informar en Entra ID') AS departamento,
+    COUNT(*) AS usuarios,
+    COALESCE(SUM(activo), 0) AS activos
+FROM raw_usuarios
+GROUP BY COALESCE(NULLIF(departamento, ''), 'Sin informar en Entra ID')
+ORDER BY usuarios DESC, departamento ASC;
+
+-- 9. Directorio de usuarios
 DROP VIEW IF EXISTS vw_usuarios;
 CREATE VIEW vw_usuarios AS
 SELECT
-    u.nombre,
+    COALESCE(NULLIF(u.nombre, ''), u.correo) AS nombre,
     u.correo,
-    u.departamento,
+    COALESCE(NULLIF(u.departamento, ''), 'Sin informar en Entra ID') AS departamento,
     u.cargo,
     u.activo,
     CASE WHEN u.activo = 1 THEN 'Activo' ELSE 'Bloqueado' END AS estado_texto,
+    u.pass_no_expira,
     COUNT(ul.sku_id) AS cantidad_licencias,
-    COALESCE(SUM(COALESCE(c.es_pago, 1)), 0) AS licencias_de_pago,
     COALESCE(GROUP_CONCAT(COALESCE(c.nombre_producto, s.sku_part_number), ' | '), '') AS licencias_lista
 FROM raw_usuarios u
 LEFT JOIN raw_usuario_licencias ul ON u.user_id = ul.user_id
 LEFT JOIN raw_skus s ON ul.sku_id = s.sku_id
 LEFT JOIN catalogo_nombres_sku c ON s.sku_part_number = c.sku_part_number
 GROUP BY u.user_id
-ORDER BY licencias_de_pago DESC, u.nombre ASC;
+ORDER BY cantidad_licencias DESC, u.nombre ASC;
