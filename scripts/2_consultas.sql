@@ -1,4 +1,4 @@
--- 1. Traducción opcional solo de nombres oficiales Microsoft (mantiene siempre el sku_part_number real)
+-- 1. Traducción únicamente de nombres comerciales oficiales (conserva siempre sku_part_number real)
 DROP TABLE IF EXISTS catalogo_nombres_sku;
 CREATE TABLE catalogo_nombres_sku (
     sku_part_number TEXT PRIMARY KEY,
@@ -19,7 +19,7 @@ INSERT INTO catalogo_nombres_sku VALUES
     ('FABRIC_FREE', 'Microsoft Fabric (Gratis)', 'Fabric Gratis'),
     ('POWER_BI_STANDARD', 'Power BI (Gratis)', 'Power BI Gratis');
 
--- 2. Cuentas de facturación reales (MCA)
+-- 2. Cuentas de facturación MCA reales
 DROP VIEW IF EXISTS vw_cuentas_mca;
 CREATE VIEW vw_cuentas_mca AS
 SELECT
@@ -27,7 +27,7 @@ SELECT
     'Cuenta MCA #' || cuenta_num AS cuenta_etiqueta,
     COALESCE(GROUP_CONCAT(DISTINCT NULLIF(perfil_nombre, '')), 'Cuenta MCA #' || cuenta_num) AS nombre_consola,
     COUNT(*) AS total_facturas_12m,
-    ROUND(COALESCE(SUM(importe_pendiente_usd), 0), 2) AS importe_pendiente_usd,
+    CASE WHEN COUNT(importe_pendiente_usd) > 0 THEN ROUND(SUM(importe_pendiente_usd), 2) ELSE NULL END AS importe_pendiente_usd,
     ROUND(COALESCE(SUM(importe_total_usd), 0), 2) AS total_pagado_12m_usd,
     ROUND(SUM(CASE
         WHEN substr(fecha_factura, 1, 7) = (SELECT valor FROM meta_sync WHERE clave = 'mes_actual_clave')
@@ -63,7 +63,9 @@ SELECT
         WHEN estado_raw = 'Paid' AND fecha_pago != '' THEN 'Pagado el ' || strftime('%d/%m/%Y', fecha_pago)
         WHEN estado_raw = 'Paid' THEN 'Pagado'
         WHEN estado_raw = 'Due' AND fecha_vencimiento != '' THEN 'Pendiente · Vence ' || strftime('%d/%m/%Y', fecha_vencimiento)
+        WHEN estado_raw = 'Due' THEN 'Pendiente'
         WHEN estado_raw = 'PastDue' AND fecha_vencimiento != '' THEN 'Vencida el ' || strftime('%d/%m/%Y', fecha_vencimiento)
+        WHEN estado_raw = 'PastDue' THEN 'Vencida'
         ELSE estado_raw
     END AS estado_consola
 FROM raw_facturas
@@ -82,7 +84,7 @@ WHERE fecha_factura != ''
 GROUP BY substr(fecha_factura, 1, 7), cuenta_num
 ORDER BY mes_clave ASC, cuenta_num ASC;
 
--- 5. Próximos cortes y vencimientos reportados DIRECTAMENTE por Azure API (cero estimaciones)
+-- 5. Fechas reales reportadas DIRECTAMENTE por Azure API (cero estimaciones)
 DROP VIEW IF EXISTS vw_proximos_cortes;
 CREATE VIEW vw_proximos_cortes AS
 SELECT
@@ -99,7 +101,7 @@ SELECT
     COALESCE(NULLIF(s.proxima_fecha_corte, ''), NULLIF(s.fecha_fin_termino, '')) AS fecha_corte_iso,
     strftime('%d/%m/%Y', COALESCE(NULLIF(s.proxima_fecha_corte, ''), NULLIF(s.fecha_fin_termino, ''))) AS fecha_corte_fmt,
     s.monto_ciclo_usd AS monto_api_usd,
-    COALESCE(NULLIF(s.moneda, ''), 'USD') AS moneda,
+    s.moneda,
     CASE
         WHEN s.proxima_fecha_corte != '' THEN 'Próximo corte (API)'
         ELSE 'Fin de término (API)'
@@ -119,7 +121,7 @@ SELECT
     f.fecha_vencimiento AS fecha_corte_iso,
     strftime('%d/%m/%Y', f.fecha_vencimiento) AS fecha_corte_fmt,
     f.importe_pendiente_usd AS monto_api_usd,
-    COALESCE(NULLIF(f.moneda, ''), 'USD') AS moneda,
+    f.moneda,
     'Factura abierta (API)' AS origen_fecha
 FROM raw_facturas f
 WHERE f.estado_raw IN ('Due', 'PastDue') AND f.fecha_vencimiento != ''
