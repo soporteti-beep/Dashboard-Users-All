@@ -9,8 +9,8 @@ let monthlyChart = null;
 let licenseChart = null;
 let statusChart = null;
 
-function fmtMoney(val, mon = "USD") {
-    if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+function fmtMoney(val, mon = "") {
+    if (val === null || val === undefined || Number.isNaN(Number(val))) return "";
     const n = Number(val);
     const sign = n < 0 ? "-" : "";
     const cur = mon ? ` ${mon}` : "";
@@ -106,9 +106,10 @@ function renderPaymentsTable() {
             ? "paid-badge"
             : (p.estado_raw === "PastDue" ? "paid-badge overdue" : "paid-badge pending");
         const icon = p.estado_raw === "Paid" ? "fa-circle-check" : "fa-clock";
+        const mon = p.moneda || "USD";
 
         const notaAjuste = Math.abs(Number(p.reembolso_usd || 0)) >= 0.02
-            ? `<div><span class="adjust-note">Base ${fmtMoney(p.cargos_base_usd, p.moneda)} · Ajuste ${fmtMoney(p.reembolso_usd, p.moneda)}</span></div>`
+            ? `<div><span class="adjust-note">Base ${fmtMoney(p.cargos_base_usd, mon)} · Ajuste ${fmtMoney(p.reembolso_usd, mon)}</span></div>`
             : "";
 
         return `<tr>
@@ -122,7 +123,7 @@ function renderPaymentsTable() {
                 <div class="sub-note">${esc(p.cuenta_etiqueta)}</div>
             </td>
             <td>
-                <div class="money-strong">${fmtMoney(p.importe_total_usd, p.moneda)}</div>
+                <div class="money-strong">${fmtMoney(p.importe_total_usd, mon)}</div>
                 ${notaAjuste}
             </td>
             <td>
@@ -142,79 +143,106 @@ function renderBillingSection() {
         ? cortesTodos
         : cortesTodos.filter(c => String(c.cuenta_num) === String(selectedAccount));
 
-    // KPIs de facturación (solo sumas exactas de API)
-    const pendienteTotal = pagos.reduce((s, p) => s + Number(p.importe_pendiente_usd || 0), 0);
+    // KPIs de facturación (solo valores presentes en la API)
     document.getElementById("kpiTotalInvoices").textContent = pagos.length;
-    document.getElementById("kpiPendingBalance").textContent =
-        `Importe pendiente (API): ${fmtMoney(pendienteTotal)}`;
+
+    const pendientesValidos = pagos.filter(
+        p => p.importe_pendiente_usd !== null && p.importe_pendiente_usd !== undefined
+    );
+    const pendingEl = document.getElementById("kpiPendingBalance");
+    if (pendientesValidos.length > 0) {
+        const pendienteTotal = pendientesValidos.reduce((s, p) => s + Number(p.importe_pendiente_usd), 0);
+        const monPend = pendientesValidos[0].moneda || "USD";
+        pendingEl.textContent = `Importe pendiente (API): ${fmtMoney(pendienteTotal, monPend)}`;
+        pendingEl.style.display = "";
+    } else {
+        pendingEl.textContent = "";
+        pendingEl.style.display = "none";
+    }
 
     if (pagos.length > 0) {
         const ult = pagos[0];
-        document.getElementById("kpiLastPayment").textContent = fmtMoney(ult.importe_total_usd, ult.moneda);
-        document.getElementById("kpiLastPaymentSub").textContent =
-            `${ult.estado_consola} · ${ult.id_factura}`;
+        document.getElementById("kpiLastPayment").textContent = fmtMoney(ult.importe_total_usd, ult.moneda || "USD");
+        document.getElementById("kpiLastPaymentSub").textContent = ult.estado_consola
+            ? `${ult.estado_consola} · ${ult.id_factura}`
+            : ult.id_factura;
     } else {
-        document.getElementById("kpiLastPayment").textContent = "—";
-        document.getElementById("kpiLastPaymentSub").textContent = "Sin facturas en la API";
+        document.getElementById("kpiLastPayment").textContent = "$0.00 USD";
+        document.getElementById("kpiLastPaymentSub").textContent = "";
     }
 
     const delMes = pagos.filter(p => p.mes_clave === mesActual);
     const cobradoMes = delMes.reduce((s, p) => s + Number(p.importe_total_usd || 0), 0);
-    document.getElementById("kpiMonthPaid").textContent = fmtMoney(cobradoMes);
+    const monMes = delMes[0]?.moneda || pagos[0]?.moneda || "USD";
+    document.getElementById("kpiMonthPaid").textContent = fmtMoney(cobradoMes, monMes);
     document.getElementById("kpiMonthPaidSub").textContent =
         `${delMes.length} factura(s) emitida(s) en ${fmtMes(mesActual)}`;
 
+    // Mostrar u ocultar KPI y tabla de fechas según si la API envió datos
+    const billingKpiGrid = document.getElementById("billingKpiGrid");
+    const kpiNextCutCard = document.getElementById("kpiNextCutCard");
+    const billingSplitGrid = document.getElementById("billingSplitGrid");
+    const upcomingDatesCard = document.getElementById("upcomingDatesCard");
+    const upcomingDatesTitle = document.getElementById("upcomingDatesTitle");
+    const upcomingAmountTh = document.getElementById("upcomingAmountTh");
+
     if (cortes.length > 0) {
         const sig = cortes[0];
+        const tieneMontoSig = sig.monto_api_usd !== null && sig.monto_api_usd !== undefined;
+
+        kpiNextCutCard.style.display = "";
+        billingKpiGrid.classList.remove("cols-3");
+        upcomingDatesCard.style.display = "";
+        billingSplitGrid.classList.remove("single-col");
+
+        const todosFinTermino = cortes.every(c => c.origen_fecha === "Fin de término (API)");
+        upcomingDatesTitle.innerHTML = todosFinTermino
+            ? `<i class="fa-regular fa-calendar-days"></i> Fin de Término de Suscripciones (API)`
+            : `<i class="fa-regular fa-calendar-days"></i> Fechas de Renovación / Vencimiento (API)`;
+
+        document.getElementById("kpiNextCutTitle").textContent = sig.origen_fecha || "Próxima Fecha (API)";
         document.getElementById("kpiNextCutDate").textContent = sig.fecha_corte_fmt || sig.fecha_corte_iso;
-        const montoTxt = (sig.monto_api_usd !== null && sig.monto_api_usd !== undefined)
-            ? fmtMoney(sig.monto_api_usd, sig.moneda)
-            : "Monto no informado por API";
-        document.getElementById("kpiNextCutSub").textContent =
-            `${sig.perfil_nombre} · ${montoTxt}`;
+        document.getElementById("kpiNextCutSub").textContent = tieneMontoSig
+            ? `${sig.producto} · ${fmtMoney(sig.monto_api_usd, sig.moneda)}`
+            : `${sig.producto} · ${sig.perfil_nombre}`;
     } else {
-        document.getElementById("kpiNextCutDate").textContent = "Sin dato";
-        document.getElementById("kpiNextCutSub").textContent =
-            "La API no reporta cortes futuros abiertos";
+        kpiNextCutCard.style.display = "none";
+        billingKpiGrid.classList.add("cols-3");
+        upcomingDatesCard.style.display = "none";
+        billingSplitGrid.classList.add("single-col");
     }
 
     // Tabla de facturas
     renderPaymentsTable();
 
-    // Tabla de próximos cortes estrictamente reportados por la API
+    // Tabla de fechas reales enviadas por la API (oculta columna Monto si la API no envía valores)
+    const tieneAlgunMonto = cortes.some(c => c.monto_api_usd !== null && c.monto_api_usd !== undefined);
+    upcomingAmountTh.style.display = tieneAlgunMonto ? "" : "none";
     document.getElementById("nextCutsCount").textContent = `${cortes.length} registro${cortes.length === 1 ? "" : "s"}`;
+
     const tbodyCortes = document.getElementById("nextCutsTableBody");
+    tbodyCortes.innerHTML = cortes.map(c => {
+        const fLow = (c.frecuencia || "").toLowerCase();
+        const pillClass = fLow.includes("anual") ? "freq-pill annual" : (fLow.includes("vencimiento") ? "freq-pill due" : "freq-pill");
+        const cantTxt = (c.cantidad !== null && c.cantidad !== undefined) ? ` (${c.cantidad} lic.)` : "";
 
-    if (!cortes.length) {
-        tbodyCortes.innerHTML = `<tr><td colspan="4">
-            <div class="empty-state">
-                <i class="fa-regular fa-calendar-check"></i>
-                Azure Billing API no informa fechas futuras de cobro ni facturas pendientes abiertas para esta cuenta.
-            </div>
-        </td></tr>`;
-    } else {
-        tbodyCortes.innerHTML = cortes.map(c => {
-            const fLow = (c.frecuencia || "").toLowerCase();
-            const pillClass = fLow.includes("anual") ? "freq-pill annual" : (fLow.includes("vencimiento") ? "freq-pill due" : "freq-pill");
-            const cantTxt = (c.cantidad !== null && c.cantidad !== undefined) ? ` (${c.cantidad} lic.)` : "";
-            const montoHtml = (c.monto_api_usd !== null && c.monto_api_usd !== undefined)
-                ? `<span class="money-green">${fmtMoney(c.monto_api_usd, c.moneda)}</span>`
-                : `<span class="sub-note">No informado</span>`;
+        const colMonto = tieneAlgunMonto
+            ? `<td>${(c.monto_api_usd !== null && c.monto_api_usd !== undefined) ? `<span class="money-green">${fmtMoney(c.monto_api_usd, c.moneda)}</span>` : ""}</td>`
+            : "";
 
-            return `<tr>
-                <td>
-                    <div style="font-weight:700; white-space:nowrap;">${esc(c.fecha_corte_fmt)}</div>
-                    <div class="sub-note">${esc(c.origen_fecha)}</div>
-                </td>
-                <td>
-                    <div style="font-weight:600;">${esc(c.producto)}${esc(cantTxt)}</div>
-                    <div class="sub-note">${esc(c.perfil_nombre)} · ${esc(c.cuenta_etiqueta)}</div>
-                </td>
-                <td><span class="${pillClass}">${esc(c.frecuencia)}</span></td>
-                <td>${montoHtml}</td>
-            </tr>`;
-        }).join("");
-    }
+        return `<tr>
+            <td>
+                <div style="font-weight:700; white-space:nowrap;">${esc(c.fecha_corte_fmt)}</div>
+                <div class="sub-note">${esc(c.origen_fecha)}</div>
+            </td>
+            <td>
+                <div style="font-weight:600;">${esc(c.producto)}${esc(cantTxt)}</div>
+                <div class="sub-note">${esc(c.perfil_nombre)} · ${esc(c.cuenta_etiqueta)}</div>
+            </td>
+            <td><span class="${pillClass}">${esc(c.frecuencia)}</span></td>
+            ${colMonto}
+        </tr>`;
+    }).join("");
 
     renderMonthlyChart();
 }
@@ -250,10 +278,10 @@ function renderMonthlyChart() {
                 legend: { position: "top", labels: { usePointStyle: true, boxWidth: 8, font: { size: 11.5 } } },
                 tooltip: {
                     callbacks: {
-                        label: ctx => ` ${ctx.dataset.label}: ${fmtMoney(ctx.raw)}`,
+                        label: ctx => ` ${ctx.dataset.label}: ${fmtMoney(ctx.raw, "USD")}`,
                         footer: items => {
                             const sum = items.reduce((s, it) => s + Number(it.raw || 0), 0);
-                            return `Total mes: ${fmtMoney(sum)}`;
+                            return `Total mes: ${fmtMoney(sum, "USD")}`;
                         }
                     }
                 }
@@ -429,10 +457,12 @@ function descargarCsv(nombreArchivo, headers, rows) {
     const lines = [headers.join(",")];
     rows.forEach(r => lines.push(r.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")));
     const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = nombreArchivo;
     a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 document.getElementById("invoiceSearch").addEventListener("input", renderPaymentsTable);
@@ -453,9 +483,9 @@ document.getElementById("exportCsvBtn").addEventListener("click", () => {
     const hoy = new Date().toISOString().slice(0, 10);
     descargarCsv(
         `Facturas_M365_SERVIALCO_${hoy}.csv`,
-        ["Id_Factura", "Fecha_Factura", "Cuenta", "Perfil", "Cargos_Base", "Ajuste", "Importe_Total", "Moneda", "Estado_Pago"],
+        ["Id_Factura", "Fecha_Factura", "Fecha_Pago", "Cuenta", "Perfil", "Cargos_Base", "Ajuste", "Importe_Total", "Moneda", "Estado_Pago"],
         getScopedInvoices().map(p => [
-            p.id_factura, p.fecha_factura_fmt, p.cuenta_etiqueta, p.perfil_facturacion,
+            p.id_factura, p.fecha_factura_fmt, p.fecha_pago_fmt, p.cuenta_etiqueta, p.perfil_facturacion,
             p.cargos_base_usd, p.reembolso_usd, p.importe_total_usd, p.moneda, p.estado_consola
         ])
     );
