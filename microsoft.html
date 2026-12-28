@@ -7,7 +7,7 @@
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="./assets/css/microsoft.css?v=2">
+    <link rel="stylesheet" href="./assets/css/microsoft.css?v=3">
 </head>
 <body>
 
@@ -50,15 +50,15 @@
         <div id="accountTabs" class="switcher-tabs"></div>
     </div>
 
-    <!-- KPIs DE FACTURACIÓN REAL -->
-    <section class="kpi-grid-4">
+    <!-- KPIs DE FACTURACIÓN REAL (4 columnas si hay fechas API, 3 si no) -->
+    <section id="billingKpiGrid" class="kpi-grid-4">
         <div class="kpi blue">
             <div class="kpi-top">
                 <div class="kpi-title">Facturas Emitidas (12 meses)</div>
                 <div class="kpi-icon-badge"><i class="fa-solid fa-receipt"></i></div>
             </div>
             <div id="kpiTotalInvoices" class="kpi-value">...</div>
-            <div id="kpiPendingBalance" class="kpi-subtitle">Importe pendiente (API): —</div>
+            <div id="kpiPendingBalance" class="kpi-subtitle"></div>
         </div>
 
         <div class="kpi green">
@@ -67,7 +67,7 @@
                 <div class="kpi-icon-badge"><i class="fa-solid fa-circle-check"></i></div>
             </div>
             <div id="kpiLastPayment" class="kpi-value green-text">...</div>
-            <div id="kpiLastPaymentSub" class="kpi-subtitle">Consultando API...</div>
+            <div id="kpiLastPaymentSub" class="kpi-subtitle"></div>
         </div>
 
         <div class="kpi purple">
@@ -76,21 +76,21 @@
                 <div class="kpi-icon-badge"><i class="fa-solid fa-calendar-day"></i></div>
             </div>
             <div id="kpiMonthPaid" class="kpi-value purple-text">...</div>
-            <div id="kpiMonthPaidSub" class="kpi-subtitle">Emitido en el mes en curso</div>
+            <div id="kpiMonthPaidSub" class="kpi-subtitle"></div>
         </div>
 
-        <div class="kpi amber">
+        <div id="kpiNextCutCard" class="kpi amber" style="display:none;">
             <div class="kpi-top">
-                <div class="kpi-title">Próximo Corte (API)</div>
+                <div id="kpiNextCutTitle" class="kpi-title">Fechas de Término (API)</div>
                 <div class="kpi-icon-badge"><i class="fa-solid fa-clock"></i></div>
             </div>
             <div id="kpiNextCutDate" class="kpi-value">...</div>
-            <div id="kpiNextCutSub" class="kpi-subtitle">Según fechas reportadas por Azure</div>
+            <div id="kpiNextCutSub" class="kpi-subtitle"></div>
         </div>
     </section>
 
-    <!-- IZQUIERDA: HISTORIAL FACTURAS | DERECHA: PRÓXIMOS CORTES -->
-    <section class="split-grid">
+    <!-- IZQUIERDA: HISTORIAL FACTURAS | DERECHA: FECHAS REPORTADAS POR API (solo si existen) -->
+    <section id="billingSplitGrid" class="split-grid single-col">
         <div class="card">
             <div class="card-header">
                 <div>
@@ -126,23 +126,23 @@
             </div>
         </div>
 
-        <div class="card">
+        <div id="upcomingDatesCard" class="card" style="display:none;">
             <div class="card-header">
                 <div>
-                    <h2 class="card-title"><i class="fa-regular fa-calendar-days"></i> Próximos Cortes y Vencimientos</h2>
-                    <div class="card-description">Solo registros con fecha futura o vencimiento devuelto directamente por la API</div>
+                    <h2 id="upcomingDatesTitle" class="card-title"><i class="fa-regular fa-calendar-days"></i> Fin de Término de Suscripciones (API)</h2>
+                    <div class="card-description">Solo suscripciones y facturas con fecha devuelta directamente por Azure Billing API</div>
                 </div>
                 <span id="nextCutsCount" class="count-chip">0 registros</span>
             </div>
 
             <div class="table-scroll scroll-tall">
-                <table class="console-table" style="min-width: 440px;">
+                <table class="console-table" style="min-width: 380px;">
                     <thead>
                         <tr>
                             <th>Fecha</th>
                             <th>Producto / Factura</th>
                             <th>Tipo</th>
-                            <th>Monto (API)</th>
+                            <th id="upcomingAmountTh" style="display:none;">Monto</th>
                         </tr>
                     </thead>
                     <tbody id="nextCutsTableBody"></tbody>
@@ -322,6 +322,6 @@
     <footer>Portal Microsoft 365 · Extracción API + SQLite · SERVIALCO SAS</footer>
 </div>
 
-<script src="./assets/js/microsoft.js?v=2"></script>
+<script src="./assets/js/microsoft.js?v=3"></script>
 </body>
 </html>
