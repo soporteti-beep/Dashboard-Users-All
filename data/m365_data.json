@@ -1,5 +1,5 @@
 {
-  "ultima_actualizacion_col": "28/12/2026 12:18 PM (Colombia)",
+  "ultima_actualizacion_col": "28/12/2026 03:51 PM (Colombia)",
   "mes_actual_clave": "2026-12",
   "kpis_directorio": {
     "total_usuarios": 42,
@@ -995,7 +995,7 @@
       "fecha_corte_iso": "2027-06-27",
       "fecha_corte_fmt": "27/06/2027",
       "monto_api_usd": null,
-      "moneda": "USD",
+      "moneda": "",
       "origen_fecha": "Fin de término (API)"
     },
     {
@@ -1008,7 +1008,7 @@
       "fecha_corte_iso": "2027-07-04",
       "fecha_corte_fmt": "04/07/2027",
       "monto_api_usd": null,
-      "moneda": "USD",
+      "moneda": "",
       "origen_fecha": "Fin de término (API)"
     },
     {
@@ -1021,7 +1021,7 @@
       "fecha_corte_iso": "2027-07-04",
       "fecha_corte_fmt": "04/07/2027",
       "monto_api_usd": null,
-      "moneda": "USD",
+      "moneda": "",
       "origen_fecha": "Fin de término (API)"
     },
     {
@@ -1034,7 +1034,7 @@
       "fecha_corte_iso": "2027-08-09",
       "fecha_corte_fmt": "09/08/2027",
       "monto_api_usd": null,
-      "moneda": "USD",
+      "moneda": "",
       "origen_fecha": "Fin de término (API)"
     },
     {
@@ -1047,7 +1047,7 @@
       "fecha_corte_iso": "2027-10-20",
       "fecha_corte_fmt": "20/10/2027",
       "monto_api_usd": null,
-      "moneda": "USD",
+      "moneda": "",
       "origen_fecha": "Fin de término (API)"
     }
   ],
