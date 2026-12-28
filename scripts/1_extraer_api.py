@@ -66,6 +66,7 @@ def inicializar_bd(conn: sqlite3.Connection):
     conn.executescript("""
         DROP TABLE IF EXISTS meta_sync;
         DROP TABLE IF EXISTS raw_skus;
+        DROP TABLE IF EXISTS raw_suscripciones_graph;
         DROP TABLE IF EXISTS raw_usuarios;
         DROP TABLE IF EXISTS raw_usuario_licencias;
         DROP TABLE IF EXISTS raw_facturas;
@@ -82,6 +83,18 @@ def inicializar_bd(conn: sqlite3.Connection):
             compradas INTEGER,
             suspendidas INTEGER,
             asignadas INTEGER
+        );
+
+        CREATE TABLE raw_suscripciones_graph (
+            graph_sub_id TEXT PRIMARY KEY,
+            commerce_sub_id TEXT,
+            sku_id TEXT,
+            sku_part_number TEXT,
+            total_licencias INTEGER,
+            es_prueba INTEGER,
+            estado TEXT,
+            fecha_creacion TEXT,
+            next_lifecycle_date TEXT
         );
 
         CREATE TABLE raw_usuarios (
@@ -169,6 +182,39 @@ def extraer_graph_a_sqlite(conn: sqlite3.Connection):
                 asignadas,
             ),
         )
+
+    # Suscripciones comerciales en Microsoft Graph (/v1.0/directory/subscriptions)
+    try:
+        subs_graph = get_paginado(
+            "https://graph.microsoft.com/v1.0/directory/subscriptions", token
+        )
+        guardadas_graph = 0
+        for sub in subs_graph:
+            estado = str(sub.get("status") or "").strip()
+            if estado not in ("Enabled", "Warning"):
+                continue
+            total_lic = int(sub.get("totalLicenses") or 0)
+            if total_lic <= 0 or total_lic >= 10000:
+                continue
+
+            conn.execute(
+                "INSERT OR REPLACE INTO raw_suscripciones_graph VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    str(sub.get("id") or f"gsub_{guardadas_graph}").strip(),
+                    str(sub.get("commerceSubscriptionId") or "").strip(),
+                    str(sub.get("skuId") or "").strip(),
+                    str(sub.get("skuPartNumber") or "").strip(),
+                    total_lic,
+                    1 if sub.get("isTrial") else 0,
+                    estado,
+                    str(sub.get("createdDateTime") or "")[:10],
+                    str(sub.get("nextLifecycleDateTime") or "")[:10],
+                ),
+            )
+            guardadas_graph += 1
+        print(f"[Info] Suscripciones extraídas de Graph (/directory/subscriptions): {guardadas_graph}")
+    except Exception as exc:
+        print(f"[Aviso] No se pudo consultar /v1.0/directory/subscriptions: {exc}")
 
     users_url = (
         "https://graph.microsoft.com/v1.0/users"
@@ -345,7 +391,7 @@ def extraer_suscripciones_mca(conn: sqlite3.Connection, idx: int, billing_id: st
                 conn.execute(
                     "INSERT OR REPLACE INTO raw_suscripciones_mca VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (
-                        sub.get("name") or f"sub_{idx}_{guardadas}",
+                        str(sub.get("name") or f"sub_{idx}_{guardadas}").strip(),
                         idx,
                         perfil_id,
                         perfil_nom,
