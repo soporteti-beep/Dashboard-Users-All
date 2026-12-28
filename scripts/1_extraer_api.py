@@ -80,6 +80,7 @@ def inicializar_bd(conn: sqlite3.Connection):
             sku_id TEXT PRIMARY KEY,
             sku_part_number TEXT,
             compradas INTEGER,
+            suspendidas INTEGER,
             asignadas INTEGER
         );
 
@@ -126,7 +127,7 @@ def inicializar_bd(conn: sqlite3.Connection):
             perfil_nombre TEXT,
             producto TEXT,
             cantidad INTEGER,
-            frecuencia TEXT,
+            frecuencia_raw TEXT,
             fecha_inicio TEXT,
             proxima_fecha_corte TEXT,
             fecha_fin_termino TEXT,
@@ -149,16 +150,18 @@ def extraer_graph_a_sqlite(conn: sqlite3.Connection):
     for item in skus:
         if item.get("capabilityStatus") not in ("Enabled", "Warning"):
             continue
-        compradas = int(item.get("prepaidUnits", {}).get("enabled", 0))
+        prepaid = item.get("prepaidUnits") or {}
+        compradas = int(prepaid.get("enabled", 0))
+        suspendidas = int(prepaid.get("suspended", 0))
         asignadas = int(item.get("consumedUnits", 0))
-        if compradas == 0 and asignadas == 0:
+        if compradas == 0 and suspendidas == 0 and asignadas == 0:
             continue
         if asignadas == 0 and compradas >= 10000:
             continue
 
         conn.execute(
-            "INSERT OR REPLACE INTO raw_skus VALUES (?, ?, ?, ?)",
-            (item.get("skuId"), item.get("skuPartNumber", "UNKNOWN"), compradas, asignadas),
+            "INSERT OR REPLACE INTO raw_skus VALUES (?, ?, ?, ?, ?)",
+            (item.get("skuId"), item.get("skuPartNumber") or "", compradas, suspendidas, asignadas),
         )
 
     users_url = (
@@ -178,12 +181,18 @@ def extraer_graph_a_sqlite(conn: sqlite3.Connection):
         sin_exp = 1 if (
             dominio_sin_exp or "DisablePasswordExpiration" in (u.get("passwordPolicies") or "")
         ) else 0
-        depto = (u.get("department") or "").strip() or "Sin departamento asignado"
-        cargo = (u.get("jobTitle") or "").strip()
 
         conn.execute(
             "INSERT OR REPLACE INTO raw_usuarios VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (uid, u.get("displayName") or "Sin nombre", upn, depto, cargo, activo, sin_exp),
+            (
+                uid,
+                (u.get("displayName") or "").strip(),
+                upn,
+                (u.get("department") or "").strip(),
+                (u.get("jobTitle") or "").strip(),
+                activo,
+                sin_exp,
+            ),
         )
 
         for lic in u.get("assignedLicenses", []):
@@ -194,11 +203,11 @@ def extraer_graph_a_sqlite(conn: sqlite3.Connection):
                 )
 
 
-def obtener_fecha_pago_factura(billing_id: str, inv_name: str, props: dict, headers: dict) -> tuple:
+def obtener_pago_real_api(billing_id: str, inv_name: str, props: dict, headers: dict) -> tuple:
+    """Devuelve únicamente fecha y método registrados en properties.payments (sin fallbacks)."""
     payments = props.get("payments") or []
-    status_raw = props.get("status", "")
 
-    if not payments and status_raw == "Paid" and inv_name:
+    if not payments and inv_name:
         try:
             url_det = (
                 f"https://management.azure.com/providers/Microsoft.Billing/"
@@ -206,26 +215,26 @@ def obtener_fecha_pago_factura(billing_id: str, inv_name: str, props: dict, head
             )
             r_det = requests.get(url_det, headers=headers, timeout=15)
             if r_det.ok:
-                payments = r_det.json().get("properties", {}).get("payments") or []
+                payments = (r_det.json().get("properties") or {}).get("payments") or []
         except Exception:
             pass
 
-    fecha_pago = ""
-    metodo = ""
-    if isinstance(payments, list) and payments:
-        ult = payments[-1] if isinstance(payments[-1], dict) else {}
-        fecha_pago = (ult.get("date") or "")[:10]
-        metodo = ult.get("paymentMethodFamily") or ult.get("paymentType") or ""
+    pagos_validos = [
+        p for p in payments
+        if isinstance(p, dict) and str(p.get("date") or "").strip()
+    ]
+    if not pagos_validos:
+        return "", ""
 
-    if not fecha_pago and status_raw == "Paid":
-        fecha_pago = (props.get("invoicePeriodStartDate") or props.get("invoiceDate") or "")[:10]
-
+    pagos_validos.sort(key=lambda p: str(p.get("date") or ""))
+    ult = pagos_validos[-1]
+    fecha_pago = str(ult.get("date") or "")[:10]
+    metodo = str(ult.get("paymentMethodFamily") or ult.get("paymentType") or "").strip()
     return fecha_pago, metodo
 
 
 def descargar_facturas_12_meses(billing_id: str, headers: dict, hoy_date) -> list:
     por_id = {}
-    # 4 bloques de 92 días cubren los últimos 12 meses completos igual que la consola
     for i in range(4):
         fin = hoy_date - timedelta(days=92 * i)
         inicio = hoy_date - timedelta(days=92 * (i + 1))
@@ -256,30 +265,8 @@ def descargar_facturas_12_meses(billing_id: str, headers: dict, hoy_date) -> lis
     return list(por_id.values())
 
 
-def calcular_aniversario_siguiente(fecha_inicio_str: str, frecuencia: str, hoy_date) -> str:
-    if not fecha_inicio_str or len(fecha_inicio_str) < 10:
-        return ""
-    try:
-        dt_ini = datetime.strptime(fecha_inicio_str[:10], "%Y-%m-%d").date()
-        if frecuencia == "Anual":
-            cand = dt_ini.replace(year=hoy_date.year)
-            if cand < hoy_date:
-                cand = dt_ini.replace(year=hoy_date.year + 1)
-            return cand.strftime("%Y-%m-%d")
-
-        dia = min(dt_ini.day, 28)
-        cand = hoy_date.replace(day=dia)
-        if cand < hoy_date:
-            if hoy_date.month == 12:
-                cand = cand.replace(year=hoy_date.year + 1, month=1)
-            else:
-                cand = cand.replace(month=hoy_date.month + 1)
-        return cand.strftime("%Y-%m-%d")
-    except Exception:
-        return ""
-
-
-def extraer_suscripciones_mca(conn: sqlite3.Connection, idx: int, billing_id: str, headers: dict, hoy_date):
+def extraer_suscripciones_mca(conn: sqlite3.Connection, idx: int, billing_id: str, headers: dict):
+    """Guarda únicamente los campos reales devueltos por Azure billingSubscriptions."""
     for api_ver in ("2024-04-01", "2020-05-01"):
         url = (
             f"https://management.azure.com/providers/Microsoft.Billing/"
@@ -293,51 +280,42 @@ def extraer_suscripciones_mca(conn: sqlite3.Connection, idx: int, billing_id: st
             guardadas = 0
 
             for sub in items:
-                props = sub.get("properties", {})
-                estado = str(props.get("status") or props.get("subscriptionStatus") or "")
+                props = sub.get("properties") or {}
+                estado = str(props.get("status") or props.get("subscriptionStatus") or "").strip()
                 if estado.lower() in ("deleted", "cancelled", "canceled", "expired", "disabled"):
                     continue
 
-                frec_raw = str(props.get("billingFrequency") or props.get("termDuration") or "").upper()
-                if "P1Y" in frec_raw or "ANNUAL" in frec_raw or "YEAR" in frec_raw:
-                    frecuencia = "Anual"
-                else:
-                    frecuencia = "Mensual"
-
-                f_inicio = (props.get("termStartDate") or props.get("purchaseDate") or "")[:10]
-                f_fin = (props.get("termEndDate") or "")[:10]
-                prox_corte = (props.get("nextBillingDate") or "")[:10]
-
-                if not prox_corte and frecuencia == "Anual" and f_fin:
-                    prox_corte = f_fin
-                if not prox_corte and f_inicio:
-                    prox_corte = calcular_aniversario_siguiente(f_inicio, frecuencia, hoy_date)
+                frec_raw = str(props.get("billingFrequency") or props.get("termDuration") or "").strip()
+                f_inicio = str(props.get("termStartDate") or props.get("purchaseDate") or "")[:10]
+                f_fin = str(props.get("termEndDate") or "")[:10]
+                prox_corte = str(props.get("nextBillingDate") or "")[:10]
 
                 monto_raw = (
                     (props.get("nextBillingCycleDetails") or {}).get("amount")
                     or props.get("amount")
                     or props.get("lastMonthCharges")
-                    or {}
                 )
-                if isinstance(monto_raw, dict):
-                    monto_val = round(float(monto_raw.get("value") or 0.0), 2)
-                    moneda = monto_raw.get("currency") or "USD"
+                if isinstance(monto_raw, dict) and monto_raw.get("value") is not None:
+                    monto_val = round(float(monto_raw["value"]), 2)
+                    moneda = str(monto_raw.get("currency") or "").strip()
                 elif isinstance(monto_raw, (int, float)):
                     monto_val = round(float(monto_raw), 2)
-                    moneda = "USD"
+                    moneda = ""
                 else:
-                    monto_val = 0.0
-                    moneda = "USD"
+                    monto_val = None
+                    moneda = ""
 
-                perfil_id = limpiar_ultimo_segmento(props.get("billingProfileId") or f"perfil_{idx}")
-                perfil_nom = props.get("billingProfileDisplayName") or "SERVIALCO SAS"
-                producto = (
+                qty_raw = props.get("quantity")
+                cantidad = int(qty_raw) if isinstance(qty_raw, (int, float)) else None
+
+                perfil_id = limpiar_ultimo_segmento(props.get("billingProfileId") or "")
+                perfil_nom = str(props.get("billingProfileDisplayName") or "").strip()
+                producto = str(
                     props.get("displayName")
                     or props.get("skuDescription")
                     or props.get("productName")
-                    or "Suscripción Microsoft 365"
-                )
-                cantidad = int(props.get("quantity") or 1)
+                    or ""
+                ).strip()
 
                 conn.execute(
                     "INSERT OR REPLACE INTO raw_suscripciones_mca VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -348,13 +326,13 @@ def extraer_suscripciones_mca(conn: sqlite3.Connection, idx: int, billing_id: st
                         perfil_nom,
                         producto,
                         cantidad,
-                        frecuencia,
+                        frec_raw,
                         f_inicio,
                         prox_corte,
                         f_fin,
                         monto_val,
                         moneda,
-                        estado or "Active",
+                        estado,
                     ),
                 )
                 guardadas += 1
@@ -379,16 +357,16 @@ def extraer_billing_a_sqlite(conn: sqlite3.Connection):
         try:
             facturas = descargar_facturas_12_meses(billing_id, headers, hoy_utc)
             for inv in facturas:
-                props = inv.get("properties", {})
-                status_raw = props.get("status", "Issued")
+                props = inv.get("properties") or {}
+                status_raw = str(props.get("status") or "").strip()
                 if status_raw == "Void" or props.get("invoiceType") == "CreditNote":
                     continue
 
-                inv_id = inv.get("name", "")
+                inv_id = str(inv.get("name") or "").strip()
                 sub_obj = props.get("subTotal") or props.get("billedAmount") or props.get("totalAmount") or {}
                 tax_obj = props.get("taxAmount") or {}
                 tot_obj = props.get("totalAmount") or props.get("billedAmount") or sub_obj
-                due_obj = props.get("amountDue") or {}
+                due_obj = props.get("amountDue")
 
                 subtotal = round(float(sub_obj.get("value", 0.0)), 2)
                 impuestos = round(float(tax_obj.get("value", 0.0)), 2)
@@ -397,18 +375,18 @@ def extraer_billing_a_sqlite(conn: sqlite3.Connection):
                 if abs(reembolso) < 0.02:
                     reembolso = 0.0
 
-                pendiente = (
-                    0.0 if status_raw == "Paid"
-                    else round(float(due_obj.get("value", importe_total)), 2)
-                )
-                moneda = tot_obj.get("currency") or sub_obj.get("currency") or "USD"
+                if isinstance(due_obj, dict) and due_obj.get("value") is not None:
+                    pendiente = round(float(due_obj["value"]), 2)
+                else:
+                    pendiente = 0.0 if status_raw == "Paid" else None
 
-                fecha_pago, metodo_pago = obtener_fecha_pago_factura(
+                moneda = str(tot_obj.get("currency") or sub_obj.get("currency") or "").strip()
+                fecha_pago, metodo_pago = obtener_pago_real_api(
                     billing_id, inv_id, props, headers
                 )
 
-                perfil_id = limpiar_ultimo_segmento(props.get("billingProfileId") or f"perfil_{idx}")
-                perfil_nom = props.get("billingProfileDisplayName") or "SERVIALCO SAS"
+                perfil_id = limpiar_ultimo_segmento(props.get("billingProfileId") or "")
+                perfil_nom = str(props.get("billingProfileDisplayName") or "").strip()
 
                 conn.execute(
                     """INSERT OR REPLACE INTO raw_facturas VALUES (
@@ -420,10 +398,10 @@ def extraer_billing_a_sqlite(conn: sqlite3.Connection):
                         billing_id,
                         perfil_id,
                         perfil_nom,
-                        (props.get("invoiceDate") or "")[:10],
-                        (props.get("invoicePeriodStartDate") or "")[:10],
-                        (props.get("invoicePeriodEndDate") or "")[:10],
-                        (props.get("dueDate") or "")[:10],
+                        str(props.get("invoiceDate") or "")[:10],
+                        str(props.get("invoicePeriodStartDate") or "")[:10],
+                        str(props.get("invoicePeriodEndDate") or "")[:10],
+                        str(props.get("dueDate") or "")[:10],
                         fecha_pago,
                         metodo_pago,
                         status_raw,
@@ -439,7 +417,7 @@ def extraer_billing_a_sqlite(conn: sqlite3.Connection):
         except Exception as exc:
             print(f"[Aviso Facturación] Cuenta #{idx}: {exc}")
 
-        extraer_suscripciones_mca(conn, idx, billing_id, headers, hoy_utc)
+        extraer_suscripciones_mca(conn, idx, billing_id, headers)
 
 
 def main():
@@ -461,7 +439,7 @@ def main():
         extraer_billing_a_sqlite(conn)
         conn.commit()
 
-    print(f"Paso 1 completado: Base de datos SQLite generada en {DB_PATH}")
+    print(f"Paso 1 completado: SQLite actualizado estrictamente desde API en {DB_PATH}")
 
 
 if __name__ == "__main__":
