@@ -1,5 +1,5 @@
 {
-  "ultima_actualizacion_col": "28/12/2026 04:24 PM (Colombia)",
+  "ultima_actualizacion_col": "29/12/2026 01:36 PM (Colombia)",
   "mes_actual_clave": "2026-12",
   "kpis_directorio": {
     "total_usuarios": 42,
@@ -14,10 +14,10 @@
       "cuenta_num": 1,
       "cuenta_etiqueta": "Cuenta MCA #1",
       "nombre_consola": "SERVIALCO SAS",
-      "total_facturas_12m": 39,
+      "total_facturas_12m": 40,
       "importe_pendiente_usd": 0.0,
-      "total_pagado_12m_usd": 6941.91,
-      "cobrado_mes_actual_usd": 436.8
+      "total_pagado_12m_usd": 7020.66,
+      "cobrado_mes_actual_usd": 515.55
     },
     {
       "cuenta_num": 2,
@@ -30,6 +30,27 @@
     }
   ],
   "historial_pagos": [
+    {
+      "id_factura": "G208927956",
+      "cuenta_num": 1,
+      "cuenta_etiqueta": "Cuenta MCA #1",
+      "perfil_facturacion": "SERVIALCO SAS",
+      "fecha_factura_iso": "2026-12-29",
+      "mes_clave": "2026-12",
+      "fecha_factura_fmt": "29/12/2026",
+      "periodo_fmt": "28/12/2026",
+      "fecha_pago_iso": "2026-12-29",
+      "fecha_pago_fmt": "29/12/2026",
+      "metodo_pago": "CreditCard",
+      "cargos_base_usd": 78.75,
+      "impuestos_usd": 0.0,
+      "reembolso_usd": 0.0,
+      "importe_total_usd": 78.75,
+      "importe_pendiente_usd": 0.0,
+      "moneda": "USD",
+      "estado_raw": "Paid",
+      "estado_consola": "Pagado el 29/12/2026"
+    },
     {
       "id_factura": "G206489534",
       "cuenta_num": 2,
@@ -974,8 +995,8 @@
     {
       "mes_clave": "2026-12",
       "cuenta_num": 1,
-      "cantidad_facturas": 2,
-      "total_mes_usd": 436.8
+      "cantidad_facturas": 3,
+      "total_mes_usd": 515.55
     },
     {
       "mes_clave": "2026-12",
