@@ -1,6 +1,6 @@
 {
-  "ultima_actualizacion_col": "31/12/2026 01:29 PM (Colombia)",
-  "mes_actual_clave": "2026-12",
+  "ultima_actualizacion_col": "01/01/2027 01:45 PM (Colombia)",
+  "mes_actual_clave": "2027-01",
   "kpis_directorio": {
     "total_usuarios": 42,
     "cuentas_activas": 42,
@@ -14,10 +14,10 @@
       "cuenta_num": 1,
       "cuenta_etiqueta": "Cuenta MCA #1",
       "nombre_consola": "SERVIALCO SAS",
-      "total_facturas_12m": 40,
+      "total_facturas_12m": 39,
       "importe_pendiente_usd": 0.0,
-      "total_pagado_12m_usd": 7020.66,
-      "cobrado_mes_actual_usd": 515.55
+      "total_pagado_12m_usd": 6941.91,
+      "cobrado_mes_actual_usd": 0.0
     },
     {
       "cuenta_num": 2,
@@ -26,7 +26,7 @@
       "total_facturas_12m": 2,
       "importe_pendiente_usd": 0.0,
       "total_pagado_12m_usd": 342.25,
-      "cobrado_mes_actual_usd": 102.25
+      "cobrado_mes_actual_usd": 0.0
     }
   ],
   "historial_pagos": [
@@ -890,36 +890,9 @@
       "moneda": "USD",
       "estado_raw": "Paid",
       "estado_consola": "Pagado el 05/01/2026"
-    },
-    {
-      "id_factura": "G131897529",
-      "cuenta_num": 1,
-      "cuenta_etiqueta": "Cuenta MCA #1",
-      "perfil_facturacion": "SERVIALCO SAS",
-      "fecha_factura_iso": "2025-12-29",
-      "mes_clave": "2025-12",
-      "fecha_factura_fmt": "29/12/2025",
-      "periodo_fmt": "28/12/2025",
-      "fecha_pago_iso": "2025-12-29",
-      "fecha_pago_fmt": "29/12/2025",
-      "metodo_pago": "CreditCard",
-      "cargos_base_usd": 78.75,
-      "impuestos_usd": 0.0,
-      "reembolso_usd": 0.0,
-      "importe_total_usd": 78.75,
-      "importe_pendiente_usd": 0.0,
-      "moneda": "USD",
-      "estado_raw": "Paid",
-      "estado_consola": "Pagado el 29/12/2025"
     }
   ],
   "historial_mensual": [
-    {
-      "mes_clave": "2025-12",
-      "cuenta_num": 1,
-      "cantidad_facturas": 1,
-      "total_mes_usd": 78.75
-    },
     {
       "mes_clave": "2026-01",
       "cuenta_num": 1,
